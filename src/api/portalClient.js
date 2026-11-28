@@ -9,7 +9,10 @@ import {
 // Falls back to the production backend when the env var is missing so a
 // misconfigured build (e.g. the Android APK's CI build) can never silently
 // point at an empty baseURL. Mirrors crm-landing's config default.
-const baseURL = import.meta.env.VITE_API_URL || "https://api.ncrm.uz";
+// The retired Railway host (backend moved 2026-11-29) is redirected too, in
+// case a deploy environment still carries it.
+const envURL = import.meta.env.VITE_API_URL;
+const baseURL = !envURL || envURL.includes("railway.app") ? "https://api.ncrm.uz" : envURL;
 
 const portalClient = axios.create({ baseURL });
 
