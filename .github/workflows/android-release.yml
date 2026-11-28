@@ -42,7 +42,7 @@ jobs:
       - name: Build web assets
         run: npm run build
         env:
-          VITE_API_URL: https://crm-backend-production-49b2.up.railway.app
+          VITE_API_URL: https://api.ncrm.uz
 
       - name: Sync Capacitor Android project
         run: npx cap sync android
