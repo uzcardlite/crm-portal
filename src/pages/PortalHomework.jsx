@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { BookOpen, CalendarClock } from "lucide-react";
+import { BookOpen, CalendarClock, CheckCircle2, XCircle } from "lucide-react";
 import Card from "../components/ui/Card";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
@@ -85,6 +85,29 @@ export default function PortalHomework() {
                   {task.description && (
                     <p className="whitespace-pre-line text-sm text-fg-secondary">
                       {task.description}
+                    </p>
+                  )}
+                  {task.attachment_url && (
+                    <a href={task.attachment_url} target="_blank" rel="noreferrer">
+                      <img
+                        src={task.attachment_url}
+                        alt="Vazifa rasmi"
+                        loading="lazy"
+                        className="max-h-64 w-full rounded-card border border-line object-contain"
+                      />
+                    </a>
+                  )}
+                  {/* The teacher's check; nothing is shown until they mark it. */}
+                  {task.done === true && (
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-success">
+                      <CheckCircle2 size={14} aria-hidden="true" />
+                      Bajardi — ustoz tekshirdi
+                    </p>
+                  )}
+                  {task.done === false && (
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-danger">
+                      <XCircle size={14} aria-hidden="true" />
+                      Bajarmagan — ustoz belgiladi
                     </p>
                   )}
                 </div>
