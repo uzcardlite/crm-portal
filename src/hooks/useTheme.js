@@ -1,18 +1,10 @@
-import { useCallback, useState } from "react";
-import { getStoredTheme, setTheme as persistTheme } from "../utils/theme";
+import { useSyncExternalStore } from "react";
+import { setTheme, subscribeTheme } from "../utils/theme";
 
-// Small stateful wrapper around utils/theme so a toggle button can flip the
-// theme and re-render with the current value.
+const isDarkNow = () => document.documentElement.classList.contains("dark");
+
+// The theme on screen, and a way to flip it.
 export function useTheme() {
-  const [theme, setThemeState] = useState(getStoredTheme);
-
-  const toggle = useCallback(() => {
-    setThemeState((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      persistTheme(next);
-      return next;
-    });
-  }, []);
-
-  return { theme, toggle };
+  const isDark = useSyncExternalStore(subscribeTheme, isDarkNow);
+  return { isDark, toggle: () => setTheme(isDark ? "light" : "dark") };
 }

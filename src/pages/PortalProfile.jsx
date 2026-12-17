@@ -1,26 +1,25 @@
 import { useCallback, useMemo, useState } from "react";
-import { Building2, IdCard, LogOut, Moon, Phone, Sun, UsersRound } from "lucide-react";
+import { Building2, LogOut, Phone, UserRound, UsersRound } from "lucide-react";
+import PageShell from "../components/layout/PageShell";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
-import Modal from "../components/ui/Modal";
+import PageTitle from "../components/ui/PageTitle";
+import Row from "../components/ui/Row";
+import SectionHeader from "../components/ui/SectionHeader";
+import Sheet from "../components/ui/Sheet";
 import Skeleton from "../components/ui/Skeleton";
 import ThemeToggle from "../components/ui/ThemeToggle";
-import EventRow from "../components/portal/EventRow";
 import PortalErrorState from "../components/portal/PortalErrorState";
-import SectionHeader from "../components/portal/SectionHeader";
 import { getPortalSchedule } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
-import { useTheme } from "../hooks/useTheme";
 import { EMPTY_VALUE } from "../utils/format";
 import { cn } from "../utils/cn";
 
 export default function PortalProfile() {
   const { students, activeStudentId, activeStudent, selectStudent, phone, logout } =
     usePortalAuth();
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const enabled = Boolean(activeStudentId);
@@ -28,137 +27,104 @@ export default function PortalProfile() {
   const schedule = usePortalResource(loadSchedule, enabled);
 
   const items = useMemo(() => schedule.data ?? [], [schedule.data]);
-  const groupNames = items.map((item) => item.group_name).join(", ");
-  const teacherNames = [
-    ...new Set(items.map((item) => item.teacher_name).filter(Boolean)),
-  ].join(", ");
-
-  const emptyValue = <span className="text-fg-faint">{EMPTY_VALUE}</span>;
 
   return (
-    <>
-      <Card padding="p-4">
-        <div className="flex items-center gap-3">
-          <Avatar
-            size="lg"
-            photoUrl={activeStudent?.photo_url}
-            name={activeStudent?.full_name}
-          />
-          <div className="min-w-0">
-            <p className="truncate text-base font-semibold text-fg">
-              {activeStudent?.full_name}
-            </p>
-            {schedule.loading ? (
-              <Skeleton className="mt-1 h-4 w-32" />
-            ) : (
-              <p className="truncate text-sm text-fg-muted">{groupNames || EMPTY_VALUE}</p>
-            )}
-            <p className="truncate text-xs text-fg-faint">{activeStudent?.tenant_name}</p>
-          </div>
-        </div>
-      </Card>
+    <PageShell>
+      <PageTitle title="Profil" />
 
-      {students.length > 1 && (
-        <Card padding="p-4">
-          <div className="flex flex-col gap-3">
-            <SectionHeader title="Farzandlar" count={students.length} />
-            <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        <Card>
+          <Row icon={Phone} tone="bg-tint-mint text-teal" note="Telefon" title={phone || EMPTY_VALUE} />
+          <Row
+            icon={Building2}
+            tone="bg-tint-sky text-sky"
+            note="Markaz"
+            title={activeStudent?.tenant_name || EMPTY_VALUE}
+          />
+        </Card>
+
+        {students.length > 1 && (
+          <Card>
+            <SectionHeader title="Farzandlarim" />
+            <div className="mt-3 flex flex-col gap-2">
               {students.map((student) => {
-                const isActive = String(student.id) === String(activeStudentId);
+                const active = String(student.id) === String(activeStudentId);
                 return (
                   <button
                     key={student.id}
                     type="button"
                     onClick={() => selectStudent(student.id)}
-                    aria-pressed={isActive}
+                    aria-pressed={active}
                     className={cn(
-                      "flex items-center gap-3 rounded-card border border-line p-2 text-left transition-colors",
-                      isActive && "ring-1 ring-accent",
+                      "flex items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition-colors",
+                      active ? "border-brand bg-brand-soft" : "border-transparent bg-surface-sunken",
                     )}
                   >
-                    <Avatar size="sm" photoUrl={student.photo_url} name={student.full_name} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-fg">
-                        {student.full_name}
-                      </span>
-                      <span className="block truncate text-xs text-fg-muted">
-                        {student.tenant_name}
-                      </span>
-                    </span>
+                    <Avatar size="md" src={student.photo_url} alt={student.full_name} />
+                    <b
+                      className={cn(
+                        "min-w-0 flex-1 truncate font-display text-[16px] font-semibold",
+                        active ? "text-brand" : "text-ink",
+                      )}
+                    >
+                      {student.full_name}
+                    </b>
                   </button>
                 );
               })}
             </div>
-          </div>
-        </Card>
-      )}
-
-      <Card padding="p-4">
-        {schedule.error ? (
-          <PortalErrorState onRetry={schedule.reload} />
-        ) : (
-          <div>
-            <EventRow icon={Phone} title="Telefon" value={phone || emptyValue} />
-            <EventRow
-              icon={Building2}
-              title="O'quv markaz"
-              value={activeStudent?.tenant_name || emptyValue}
-            />
-            <EventRow
-              icon={UsersRound}
-              title="Guruh(lar)"
-              value={schedule.loading ? <Skeleton className="h-4 w-20" /> : groupNames || emptyValue}
-            />
-            <EventRow
-              icon={IdCard}
-              title="O'qituvchi"
-              value={
-                schedule.loading ? <Skeleton className="h-4 w-20" /> : teacherNames || emptyValue
-              }
-            />
-          </div>
+          </Card>
         )}
-      </Card>
 
-      <Card padding="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-surface-sunken text-fg-muted">
-              {isDark ? <Moon size={16} /> : <Sun size={16} />}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-fg">Tungi rejim</p>
-              <p className="truncate text-xs text-fg-muted">
-                {isDark ? "Yoqilgan" : "O'chirilgan"}
-              </p>
+        <Card>
+          <SectionHeader title="Guruhlar" />
+          {schedule.error ? (
+            <PortalErrorState onRetry={schedule.reload} />
+          ) : schedule.loading ? (
+            <Skeleton className="mt-3 h-24" />
+          ) : items.length === 0 ? (
+            <p className="mt-2 text-[15px] text-ink-faint">{EMPTY_VALUE}</p>
+          ) : (
+            <div className="mt-1">
+              {items.map((item) => (
+                <Row
+                  key={item.group_id}
+                  icon={item.teacher_name ? UserRound : UsersRound}
+                  tone="bg-tint-lilac text-ink"
+                  note={item.teacher_name}
+                  title={item.group_name}
+                />
+              ))}
             </div>
-          </div>
+          )}
+        </Card>
+
+        <Card padding="px-2 py-2">
           <ThemeToggle />
+        </Card>
+
+        <Button
+          variant="secondary"
+          size="lg"
+          className="w-full !bg-tint-rose !text-rose"
+          onClick={() => setConfirmOpen(true)}
+        >
+          <LogOut size={18} />
+          Chiqish
+        </Button>
+      </div>
+
+      <Sheet open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <h2 className="text-center font-display text-[21px] font-semibold text-ink">Chiqasizmi?</h2>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <Button variant="secondary" size="lg" onClick={() => setConfirmOpen(false)}>
+            Yo'q
+          </Button>
+          <Button variant="danger" size="lg" onClick={logout}>
+            Chiqish
+          </Button>
         </div>
-      </Card>
-
-      <Button variant="danger" className="w-full" onClick={() => setConfirmOpen(true)}>
-        <LogOut size={16} />
-        Chiqish
-      </Button>
-
-      <Modal
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        title="Chiqish"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
-              Bekor qilish
-            </Button>
-            <Button variant="danger" onClick={logout}>
-              Chiqish
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-fg-secondary">Kabinetdan chiqmoqchimisiz?</p>
-      </Modal>
-    </>
+      </Sheet>
+    </PageShell>
   );
 }

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Farzandim — the light "Milliy CRM" look. Every colour lives here; see
+/* Farzandim — the "Milliy CRM" look, day and night. Every colour lives here; see
    DIZAYN.md for what each one means and where it may be used. */
 :root {
   color-scheme: light;
@@ -12,6 +12,10 @@
   --brand-light: 147 184 248;
   --brand-soft: 230 238 255;
   --navy: 11 29 71;
+
+  /* Small dark plates with white text: the chosen tab, a change badge. */
+  --plate: 11 29 71;
+  --overlay: 11 29 71;
 
   --bg: 245 246 251;
   --surface: 255 255 255;
@@ -33,6 +37,40 @@
   --tint-butter: 254 243 199;
   --tint-sky: 220 238 253;
   --tint-lilac: 227 224 251;
+}
+
+/* Night: the same palette as the CRM. Brand is a step lighter so it can still
+   be read as text, and the plate lifts off the dark cards. */
+.dark {
+  color-scheme: dark;
+
+  --brand: 66 124 248;
+  --brand-deep: 37 99 235;
+  --brand-light: 52 78 138;
+  --brand-soft: 26 38 72;
+  --plate: 52 72 128;
+  --overlay: 3 5 12;
+
+  --bg: 14 16 26;
+  --surface: 23 26 39;
+  --surface-sunken: 34 38 56;
+  --line: 38 43 60;
+
+  --ink: 237 238 242;
+  --ink-soft: 190 194 210;
+  --ink-faint: 146 151 173;
+
+  --teal: 110 220 180;
+  --rose: 248 150 150;
+  --amber: 251 190 96;
+  --sky: 147 180 253;
+
+  --tint-mint: 17 50 41;
+  --tint-rose: 60 27 33;
+  --tint-peach: 62 40 26;
+  --tint-butter: 58 46 18;
+  --tint-sky: 21 42 70;
+  --tint-lilac: 42 35 74;
 }
 
 body {

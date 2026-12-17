@@ -21,7 +21,7 @@ export default function Sheet({ open, onClose, children, className }) {
         type="button"
         aria-label="Yopish"
         onClick={onClose}
-        className="fixed inset-0 z-40 animate-fade-in bg-navy/40"
+        className="fixed inset-0 z-40 animate-fade-in bg-overlay/50"
       />
       <div
         role="dialog"

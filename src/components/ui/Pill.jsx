@@ -8,7 +8,7 @@ const TONES = {
   amber: "bg-tint-butter text-amber",
   sky: "bg-brand-soft text-sky",
   neutral: "bg-surface-sunken text-ink-faint",
-  navy: "bg-navy text-white",
+  navy: "bg-plate text-white",
 };
 
 export default function Pill({ tone = "neutral", className, children }) {

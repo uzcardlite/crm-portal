@@ -64,7 +64,7 @@ export default function TrendChart({ points = [] }) {
         />
         <circle cx={last.x} cy={last.y} r="6" strokeWidth="3" stroke="currentColor" className="fill-surface" />
 
-        <rect x={last.x - 22} y={last.y - 38} width="44" height="25" rx="9" className="fill-navy" />
+        <rect x={last.x - 22} y={last.y - 38} width="44" height="25" rx="9" className="fill-plate" />
         <text
           x={last.x}
           y={last.y - 21}

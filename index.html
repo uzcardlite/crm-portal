@@ -14,8 +14,20 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F5F6FB" />
+    <!-- Picks the theme before the first paint; utils/theme.js takes over after. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("crm_theme");
+          var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          if (!dark) return;
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').content = "#0E101A";
+        } catch (e) {}
+      })();
+    </script>
     <title>Farzandim</title>
   </head>
   <body>

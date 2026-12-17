@@ -63,7 +63,7 @@ export default function GroupRanking({ groups = [] }) {
                   aria-pressed={item === group}
                   className={cn(
                     "h-9 min-w-0 flex-1 truncate rounded-[10px] px-2 text-[13px] font-semibold transition-colors",
-                    item === group ? "bg-surface text-ink shadow-card" : "text-ink-faint",
+                    item === group ? "bg-surface text-ink shadow-card dark:bg-plate" : "text-ink-faint",
                   )}
                 >
                   {item.group_name}

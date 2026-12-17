@@ -3,22 +3,51 @@
 // React side in sync and persist the user's choice.
 import { setupNativeStatusBar } from "./nativeStatusBar";
 
-export const THEME_KEY = "crm_theme";
+const THEME_KEY = "crm_theme";
+const BAR_COLOR = { light: "#F5F6FB", dark: "#0E101A" };
+const systemDark = () => window.matchMedia?.("(prefers-color-scheme: dark)");
 
-// Stored choice wins; otherwise fall back to the OS preference.
-export function getStoredTheme() {
-  const value = localStorage.getItem(THEME_KEY);
-  if (value === "dark" || value === "light") return value;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+function savedTheme() {
+  try {
+    const value = localStorage.getItem(THEME_KEY);
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
 }
 
-export function applyTheme(theme) {
+// Stored choice wins; otherwise the phone's own setting.
+export function getTheme() {
+  return savedTheme() ?? (systemDark()?.matches ? "dark" : "light");
+}
+
+const listeners = new Set();
+
+function applyTheme(theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLOR[theme]);
+  // Re-sync the native (APK) status-bar icon color to the new theme.
+  setupNativeStatusBar();
+  listeners.forEach((notify) => notify());
+}
+
+export function subscribeTheme(notify) {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
 }
 
 export function setTheme(theme) {
-  localStorage.setItem(THEME_KEY, theme);
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Private mode — the choice still holds for this visit.
+  }
   applyTheme(theme);
-  // Re-sync the native (APK) status-bar icon color to the new theme.
-  setupNativeStatusBar();
+}
+
+// Until the parent picks a theme, the app follows the phone as it changes.
+export function watchSystemTheme() {
+  systemDark()?.addEventListener?.("change", () => {
+    if (!savedTheme()) applyTheme(getTheme());
+  });
 }

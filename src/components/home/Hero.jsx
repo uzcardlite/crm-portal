@@ -7,7 +7,7 @@ function Fact({ value, label }) {
   return (
     <span className="flex flex-none flex-col whitespace-nowrap rounded-2xl bg-white/[.09] px-3.5 py-2">
       <b className="font-display text-[22px] font-semibold leading-tight tnum">{value}</b>
-      <span className="text-[12px] text-brand-light">{label}</span>
+      <span className="text-[12px] text-[#93B8F8]">{label}</span>
     </span>
   );
 }

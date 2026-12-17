@@ -4,6 +4,7 @@ const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
@@ -16,6 +17,8 @@ export default {
           soft: v("brand-soft"),
         },
         navy: v("navy"),
+        plate: v("plate"),
+        overlay: v("overlay"),
 
         // --- surfaces ------------------------------------------------------
         bg: v("bg"),

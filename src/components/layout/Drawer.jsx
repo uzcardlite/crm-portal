@@ -12,6 +12,8 @@ import {
   Star,
 } from "lucide-react";
 import Avatar from "../ui/Avatar";
+import ThemeToggle from "../ui/ThemeToggle";
+import { APP_VERSION } from "../../constants/version";
 import { usePortalAuth } from "../../context/PortalAuthContext";
 import { cn } from "../../utils/cn";
 import { SUPPORT_URL, openSupport } from "../../utils/support";
@@ -63,7 +65,7 @@ export default function Drawer({ open, onClose }) {
         type="button"
         aria-label="Menyuni yopish"
         onClick={onClose}
-        className="fixed inset-0 z-40 animate-fade-in bg-navy/40"
+        className="fixed inset-0 z-40 animate-fade-in bg-overlay/50"
       />
 
       <aside className="fixed inset-y-0 left-0 z-50 flex w-[82%] max-w-[340px] animate-drawer-in flex-col overflow-hidden rounded-r-[28px] bg-surface shadow-drawer">
@@ -185,6 +187,9 @@ export default function Drawer({ open, onClose }) {
               })}
             </div>
           ))}
+          <div className="border-t border-line py-2">
+            <ThemeToggle />
+          </div>
         </nav>
 
         <div className="border-t border-line px-4 pb-5 pt-3">
@@ -196,7 +201,7 @@ export default function Drawer({ open, onClose }) {
             <LogOut size={17} strokeWidth={2.2} />
             Chiqish
           </button>
-          <p className="mt-3 text-[12px] text-ink-faint">Farzandim · 1.0.0</p>
+          <p className="mt-3 text-[12px] text-ink-faint">Farzandim · {APP_VERSION}</p>
         </div>
       </aside>
     </>
