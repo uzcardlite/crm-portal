@@ -12,6 +12,7 @@ import {
   Star,
 } from "lucide-react";
 import Avatar from "../ui/Avatar";
+import Logo from "../ui/Logo";
 import ThemeToggle from "../ui/ThemeToggle";
 import { APP_VERSION } from "../../constants/version";
 import { usePortalAuth } from "../../context/PortalAuthContext";
@@ -201,7 +202,10 @@ export default function Drawer({ open, onClose }) {
             <LogOut size={17} strokeWidth={2.2} />
             Chiqish
           </button>
-          <p className="mt-3 text-[12px] text-ink-faint">Farzandim · {APP_VERSION}</p>
+          <p className="mt-4 flex items-center gap-2 text-[13px] text-ink-faint">
+            <Logo className="h-6 w-auto" />
+            {APP_VERSION}
+          </p>
         </div>
       </aside>
     </>

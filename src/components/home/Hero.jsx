@@ -1,5 +1,6 @@
 import Avatar from "../ui/Avatar";
 import Skeleton from "../ui/Skeleton";
+import Snow from "../ui/Snow";
 
 const SHOWN_REACTIONS = 3;
 
@@ -21,8 +22,9 @@ export default function Hero({ student, stars, rank, inCentre, monthReactions, l
   const more = reactions.length - SHOWN_REACTIONS;
 
   return (
-    <section className="rounded-[26px] bg-navy-grad p-[18px] text-white shadow-float">
-      <div className="flex items-center gap-4">
+    <section className="relative overflow-hidden rounded-[26px] bg-navy-grad p-[18px] text-white shadow-float">
+      <Snow />
+      <div className="relative flex items-center gap-4">
         <Avatar src={student?.photo_url} alt={student?.full_name ?? ""} size="xl" ring />
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[22px] font-semibold leading-tight">
@@ -37,7 +39,7 @@ export default function Hero({ student, stars, rank, inCentre, monthReactions, l
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="relative mt-4 flex items-center gap-2">
         <Fact value={stars ?? 0} label="yulduz" />
         {rank && <Fact value={`${rank}-o'rin`} label="guruhda" />}
 

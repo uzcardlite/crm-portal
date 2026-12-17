@@ -92,6 +92,11 @@ export default {
       },
 
       keyframes: {
+        snow: {
+          from: { transform: "translate3d(0, -6%, 0)" },
+          "50%": { transform: "translate3d(14px, 48%, 0)" },
+          to: { transform: "translate3d(-4px, 102%, 0)" },
+        },
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
         // A reaction arrives the way a message does: from above, settling.
         "drop-in": {
@@ -108,6 +113,7 @@ export default {
         },
       },
       animation: {
+        snow: "snow 12s linear infinite",
         "fade-in": "fade-in .2s ease-out",
         "drop-in": "drop-in .28s cubic-bezier(.32,.72,0,1)",
         "sheet-up": "sheet-up .3s cubic-bezier(.32,.72,0,1)",
