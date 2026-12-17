@@ -4,7 +4,7 @@ import PageTitle from "../components/ui/PageTitle";
 import PeriodSegment from "../components/ui/PeriodSegment";
 import AttendanceSummary from "../components/attendance/AttendanceSummary";
 import StreakCard from "../components/attendance/StreakCard";
-import MonthThread from "../components/attendance/MonthThread";
+import MonthCalendar from "../components/attendance/MonthCalendar";
 import LessonRows from "../components/attendance/LessonRows";
 import MonthBars from "../components/attendance/MonthBars";
 import { PERIODS, useAttendanceData } from "../hooks/useAttendanceData";
@@ -18,25 +18,17 @@ export default function PortalAttendance() {
 
   return (
     <PageShell>
-      <PageTitle
-        title="Davomat"
-        subtitle={
-          attendance.lessonCount > 0
-            ? `${attendance.lessonCount} dars kuni${
-                attendance.groups.length > 1 ? ` · ${attendance.groups.length} guruh` : ""
-              }`
-            : null
-        }
-      />
+      <PageTitle title="Davomat" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         <PeriodSegment periods={PERIODS} value={period} onChange={setPeriod} />
 
         <AttendanceSummary summary={attendance.summary} loading={attendance.loading} />
 
         <StreakCard current={attendance.streak.current} best={attendance.streak.best} />
 
-        <MonthThread
+        <MonthCalendar
+          cursor={attendance.cursor}
           days={attendance.thread}
           monthLabel={attendance.monthLabel}
           canGoForward={attendance.canGoForward}
