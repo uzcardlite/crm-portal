@@ -5,12 +5,12 @@
   "server": {
     "androidScheme": "https"
   },
-  "backgroundColor": "#FF7A1A",
+  "backgroundColor": "#F5F6FB",
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": false,
-      "backgroundColor": "#FF7A1A",
+      "backgroundColor": "#F5F6FB",
       "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false,
       "splashFullScreen": true,
