@@ -1,21 +1,19 @@
 import { cn } from "../../utils/cn";
 
-// Bu oy / Chorak / Yil. Shared by Baholash and Davomat so the two read as one
-// screen with different content rather than two different screens.
+// Bu oy / Chorak / Yil, and the group filter. One white track, the chosen one
+// in navy. `null` is a valid key ("all").
 export default function PeriodSegment({ periods, value, onChange }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1 rounded-2xl bg-surface p-1 shadow-card">
       {periods.map((period) => (
         <button
-          key={period.key}
+          key={String(period.key)}
           type="button"
           onClick={() => onChange(period.key)}
           aria-pressed={period.key === value}
           className={cn(
-            "flex-1 rounded-[10px] border px-1 py-[7px] text-[10px] font-bold transition-colors",
-            period.key === value
-              ? "border-carrot/[.32] bg-carrot/[.14] text-carrot-bright"
-              : "border-line bg-surface text-ink-faint",
+            "h-10 min-w-0 flex-1 truncate rounded-xl px-2 text-[14px] font-semibold transition-colors",
+            period.key === value ? "bg-navy text-white" : "text-ink-soft",
           )}
         >
           {period.label}

@@ -1,76 +1,91 @@
+// Every colour is a CSS variable in src/index.css, so the palette is changed in
+// one place and Tailwind's opacity modifiers (`bg-brand/10`) keep working.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  // The parent app is night-only by design (see DIZAYN.md §1): there is no
-  // light variant, so no `.dark` class and no `dark:` variants anywhere.
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
         // --- brand ---------------------------------------------------------
-        // Carrot earns attention: active tab, bell count, star total, the next
-        // lesson. Used everywhere it would be visible nowhere.
-        carrot: {
-          DEFAULT: "#D2712F",
-          bright: "#EC8A45",
-          deep: "#A0501C",
+        brand: {
+          DEFAULT: v("brand"),
+          deep: v("brand-deep"),
+          light: v("brand-light"),
+          soft: v("brand-soft"),
         },
+        navy: v("navy"),
 
         // --- surfaces ------------------------------------------------------
-        bg: "#181310",
+        bg: v("bg"),
         surface: {
-          DEFAULT: "#241C16",
+          DEFAULT: v("surface"),
           // Raised: bottom sheets, the drawer, an unread row.
-          2: "#2C231B",
+          2: v("surface"),
+          // A quiet well inside a card: icon tiles, tracks, inactive tabs.
+          sunken: v("surface-sunken"),
         },
-        line: "rgba(255,255,255,.08)",
+        line: v("line"),
 
         // --- text ----------------------------------------------------------
         ink: {
-          DEFAULT: "#F4EEE7",
-          soft: "#BAAA9B",
-          faint: "#7F7466",
+          DEFAULT: v("ink"),
+          soft: v("ink-soft"),
+          faint: v("ink-faint"),
         },
 
         // --- state (never decoration) ---------------------------------------
-        // Carrot never carries state: "came to class" is teal, not carrot, or
-        // the parent stops being able to read colour at all.
-        teal: "#34C9A3",
-        rose: "#F5766B",
-        amber: "#E8B04B",
-        sky: "#62A8F0",
+        // Dark enough to be read as text on white or on their own tint.
+        teal: v("teal"),
+        rose: v("rose"),
+        amber: v("amber"),
+        sky: v("sky"),
+
+        // --- pastel card backgrounds ----------------------------------------
+        tint: {
+          mint: v("tint-mint"),
+          rose: v("tint-rose"),
+          peach: v("tint-peach"),
+          butter: v("tint-butter"),
+          sky: v("tint-sky"),
+          lilac: v("tint-lilac"),
+        },
+
+        // Old brand name, still used by the screens not yet moved to the new
+        // look. Points at the new blue; delete it with the last of them.
+        carrot: {
+          DEFAULT: v("brand"),
+          bright: v("brand"),
+          deep: v("brand-deep"),
+        },
       },
 
       borderRadius: {
-        card: "17px",
-        btn: "11px",
+        card: "22px",
+        btn: "14px",
       },
 
       fontFamily: {
-        // Numbers and headings only — everything else is Jakarta.
-        display: ["Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        // Headings and big numbers only — everything else is Inter.
+        display: ["Outfit", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
 
       boxShadow: {
-        // The app's signature. Only on the one element that must pull the eye —
-        // a card itself never glows, something inside it does.
-        glow: "0 0 18px -2px rgba(236,138,69,.55)",
-        "glow-lg": "0 0 34px -4px rgba(236,138,69,.55)",
-        "glow-sm": "0 0 8px -1px rgba(236,138,69,.55)",
-        "glow-teal": "0 0 18px -4px rgba(52,201,163,.6)",
-        "glow-rose": "0 0 10px -2px rgba(245,118,107,.7)",
-        sheet: "0 -24px 60px -12px rgba(0,0,0,.78)",
-        drawer: "26px 0 60px -18px rgba(0,0,0,.8)",
-        tabbar: "0 20px 40px -14px rgba(0,0,0,.7)",
+        card: "0 1px 2px rgba(20,24,38,.04), 0 8px 24px rgba(20,24,38,.05)",
+        float: "0 12px 32px -8px rgba(20,24,38,.18), 0 2px 6px rgba(20,24,38,.05)",
+        brand: "0 8px 18px -6px rgba(37,99,235,.5)",
+        sheet: "0 -16px 48px -12px rgba(20,24,38,.25)",
+        drawer: "18px 0 48px -16px rgba(20,24,38,.28)",
+        tabbar: "0 14px 36px -10px rgba(20,24,38,.22), 0 2px 6px rgba(20,24,38,.05)",
       },
 
       backgroundImage: {
-        // Layer 1 of every screen (DIZAYN.md §4): a 46px carrot grid at 5.5%.
-        grid: "url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='46'%20height='46'%3E%3Cpath%20d='M46%200H0v46'%20fill='none'%20stroke='%23F0A16A'%20stroke-width='1'%20opacity='0.055'/%3E%3C/svg%3E\")",
-        // Layer 2: the warm bloom that sits behind the top of every screen.
-        glow: "radial-gradient(circle, rgba(236,138,69,.36) 0%, rgba(210,113,47,.12) 46%, transparent 72%)",
-        // Carrot fill for the active tab, the send button, a pressed pill.
-        "carrot-grad": "linear-gradient(150deg, #EC8A45, #D2712F)",
+        "brand-grad": "linear-gradient(150deg, #3B82F6, #1D4ED8)",
+        "navy-grad": "linear-gradient(140deg, #0B1D47, #16337A)",
+        // Same as `carrot` above: an alias for the screens still to be moved.
+        "carrot-grad": "linear-gradient(150deg, #3B82F6, #1D4ED8)",
       },
 
       keyframes: {

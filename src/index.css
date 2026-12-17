@@ -2,45 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Farzandim — night-only parent app. There is no light variant by design, so
-   every colour is a plain value here rather than a `.dark`-swapped variable.
-   See DIZAYN.md for what each one means and where it may be used. */
+/* Farzandim — the light "Milliy CRM" look. Every colour lives here; see
+   DIZAYN.md for what each one means and where it may be used. */
+:root {
+  color-scheme: light;
+
+  --brand: 37 99 235;
+  --brand-deep: 29 78 216;
+  --brand-light: 147 184 248;
+  --brand-soft: 230 238 255;
+  --navy: 11 29 71;
+
+  --bg: 245 246 251;
+  --surface: 255 255 255;
+  --surface-sunken: 241 243 249;
+  --line: 236 238 244;
+
+  --ink: 18 24 43;
+  --ink-soft: 75 82 102;
+  --ink-faint: 107 113 132;
+
+  --teal: 15 118 78;
+  --rose: 190 34 48;
+  --amber: 161 78 8;
+  --sky: 29 78 216;
+
+  --tint-mint: 221 244 231;
+  --tint-rose: 253 230 231;
+  --tint-peach: 253 227 214;
+  --tint-butter: 254 243 199;
+  --tint-sky: 220 238 253;
+  --tint-lilac: 227 224 251;
+}
 
 body {
   margin: 0;
-  @apply bg-bg text-ink antialiased;
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  @apply bg-bg font-sans text-ink antialiased;
   /* Keeps content clear of the Android status bar in the APK build (edge-to-edge
      WebView); a no-op everywhere else since env() resolves to 0 without a notch. */
   padding-top: env(safe-area-inset-top);
 }
 
-/* Digits must not jitter as they change — totals, times, scores all line up. */
-.tnum {
+/* Digits must not jitter as they change — totals, times, scores all line up.
+   Outfit is left out: its tabular "1" has slab feet and reads as another font. */
+.tnum:not(.font-display) {
   font-variant-numeric: tabular-nums;
-}
-
-/* The two background layers every screen carries (DIZAYN.md §4). Both are
-   decoration only and never intercept a tap. */
-.layer-grid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  @apply bg-grid;
-}
-
-.layer-glow {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  width: 330px;
-  height: 330px;
-  left: 50%;
-  top: -128px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  @apply bg-glow;
 }
 
 /* Motion is minimal by choice; someone who asks for less gets none. */

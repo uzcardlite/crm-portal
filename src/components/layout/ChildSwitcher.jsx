@@ -41,24 +41,23 @@ export default function ChildSwitcher() {
         onClick={() => setOpen((value) => !value)}
         aria-haspopup={many ? "listbox" : undefined}
         aria-expanded={many ? open : undefined}
-        className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-3 disabled:cursor-default"
+        className="flex h-12 min-w-0 items-center gap-2.5 rounded-2xl bg-surface pl-2 pr-3.5 shadow-card disabled:cursor-default"
       >
-        <Avatar src={activeStudent.photo_url} size="xs" />
-        <span className="text-[13px] font-bold text-ink">{firstName}</span>
+        <Avatar src={activeStudent.photo_url} size="sm" />
+        <span className="truncate font-display text-[16px] font-semibold text-ink">{firstName}</span>
         {many && (
-          <>
-            <span className="rounded-full bg-carrot/[.16] px-1.5 py-px text-[10px] font-bold text-carrot-bright">
-              {students.length}
-            </span>
-            <ChevronDown size={14} strokeWidth={2.6} className="text-ink-faint" />
-          </>
+          <ChevronDown
+            size={16}
+            strokeWidth={2.4}
+            className={cn("flex-none text-ink-faint transition-transform", open && "rotate-180")}
+          />
         )}
       </button>
 
       {open && many && (
         <ul
           role="listbox"
-          className="absolute left-1/2 top-[calc(100%+8px)] z-50 w-[220px] -translate-x-1/2 animate-fade-in overflow-hidden rounded-card border border-white/10 bg-surface-2 p-1.5 shadow-drawer"
+          className="absolute left-1/2 top-[calc(100%+8px)] z-50 w-[240px] -translate-x-1/2 overflow-hidden rounded-card bg-surface p-2 shadow-float"
         >
           {students.map((student) => {
             const active = String(student.id) === activeStudentId;
@@ -73,15 +72,15 @@ export default function ChildSwitcher() {
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors",
-                    active ? "bg-carrot/[.14]" : "hover:bg-white/[.04]",
+                    "flex w-full items-center gap-2.5 rounded-btn px-2.5 py-2 text-left transition-colors",
+                    active ? "bg-brand-soft" : "hover:bg-surface-sunken",
                   )}
                 >
                   <Avatar src={student.photo_url} size="sm" />
-                  <span className={cn("flex-1 truncate text-[13px] font-bold", active ? "text-carrot-bright" : "text-ink-soft")}>
+                  <span className={cn("flex-1 truncate text-[14px] font-semibold", active ? "text-brand" : "text-ink")}>
                     {student.full_name}
                   </span>
-                  {active && <Check size={16} strokeWidth={2.6} className="flex-none text-carrot-bright" />}
+                  {active && <Check size={16} strokeWidth={2.6} className="flex-none text-brand" />}
                 </button>
               </li>
             );

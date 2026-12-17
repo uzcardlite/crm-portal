@@ -11,6 +11,7 @@ export default function EmptyState({
   text,
   title,
   description,
+  action,
   actionLabel,
   onAction,
   className,
@@ -18,22 +19,19 @@ export default function EmptyState({
   const heading = text || title;
 
   return (
-    <div className={cn("flex flex-col items-center gap-2.5 py-7 text-center", className)}>
+    <div className={cn("flex flex-col items-center gap-2.5 py-6 text-center", className)}>
       {Icon && (
-        <span className="grid h-10 w-10 place-items-center rounded-btn border border-line bg-black/25 text-ink-faint">
-          <Icon size={18} />
+        <span className="grid h-11 w-11 place-items-center rounded-btn bg-surface-sunken text-ink-faint">
+          <Icon size={20} />
         </span>
       )}
       {heading && (
-        <p className="max-w-[24ch] text-[11.5px] font-semibold leading-relaxed text-ink-faint">
-          {heading}
-        </p>
+        <p className="max-w-[26ch] text-[14px] font-medium leading-snug text-ink-soft">{heading}</p>
       )}
       {description && (
-        <p className="max-w-[28ch] text-[10px] font-medium leading-relaxed text-ink-faint/80">
-          {description}
-        </p>
+        <p className="max-w-[32ch] text-[13px] leading-snug text-ink-faint">{description}</p>
       )}
+      {action}
       {actionLabel && onAction && (
         <Button variant="secondary" className="mt-1" onClick={onAction}>
           {actionLabel}

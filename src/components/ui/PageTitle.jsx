@@ -1,12 +1,10 @@
-// The name of the screen and, under it, what it is about — the group or groups
-// the numbers below belong to.
+// The name of the screen. `subtitle` is kept for the screens where the title
+// alone would not say whose or which list this is.
 export default function PageTitle({ title, subtitle }) {
   return (
-    <div className="px-4 pt-4">
-      <h1 className="font-display text-[23px] font-bold tracking-tight text-ink">{title}</h1>
-      {subtitle && (
-        <p className="mt-[3px] text-[10.5px] font-semibold text-ink-faint">{subtitle}</p>
-      )}
+    <div className="px-4 pt-5">
+      <h1 className="font-display text-[28px] font-semibold leading-tight text-ink">{title}</h1>
+      {subtitle && <p className="mt-0.5 text-[13px] text-ink-faint">{subtitle}</p>}
     </div>
   );
 }

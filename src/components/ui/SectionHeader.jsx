@@ -1,15 +1,12 @@
 import { cn } from "../../utils/cn";
 
-// Uppercase label on the left, a carrot aside on the right. The aside is the
-// count or the way into the full list — never decoration.
+// One or two words on the left, at most a short count or state on the right.
 export default function SectionHeader({ title, aside, className }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-2", className)}>
-      <span className="text-[11px] font-bold uppercase tracking-[.08em] text-ink-faint">
-        {title}
-      </span>
+    <div className={cn("flex items-center justify-between gap-2", className)}>
+      <h2 className="font-display text-[18px] font-semibold text-ink">{title}</h2>
       {aside && (
-        <span className="flex items-center gap-1.5 text-[11px] font-bold text-carrot-bright">
+        <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-faint">
           {aside}
         </span>
       )}

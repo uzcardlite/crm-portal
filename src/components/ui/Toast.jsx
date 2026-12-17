@@ -1,7 +1,6 @@
 import { Toaster } from "react-hot-toast";
-import tailwindConfig from "../../../tailwind.config.js";
 
-const colors = tailwindConfig.theme.extend.colors;
+const color = (name) => `rgb(var(--${name}))`;
 
 export default function Toast() {
   return (
@@ -10,16 +9,16 @@ export default function Toast() {
       toastOptions={{
         duration: 4000,
         style: {
-          borderRadius: "8px",
-          background: colors.surface[2],
-          color: colors.ink.DEFAULT,
+          borderRadius: "14px",
+          background: color("surface"),
+          color: color("ink"),
           fontSize: "14px",
         },
         success: {
-          iconTheme: { primary: colors.teal, secondary: colors.surface[2] },
+          iconTheme: { primary: color("teal"), secondary: color("surface") },
         },
         error: {
-          iconTheme: { primary: colors.rose, secondary: colors.surface[2] },
+          iconTheme: { primary: color("rose"), secondary: color("surface") },
         },
       }}
     />

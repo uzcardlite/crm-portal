@@ -21,17 +21,17 @@ export default function Sheet({ open, onClose, children, className }) {
         type="button"
         aria-label="Yopish"
         onClick={onClose}
-        className="fixed inset-0 z-40 animate-fade-in bg-black/65 backdrop-blur-[2px]"
+        className="fixed inset-0 z-40 animate-fade-in bg-navy/40"
       />
       <div
         role="dialog"
         aria-modal="true"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 animate-sheet-up rounded-t-[26px] border border-b-0 border-white/10 bg-surface-2 px-4 pb-6 pt-[10px] shadow-sheet",
+          "fixed inset-x-0 bottom-0 z-50 animate-sheet-up rounded-t-[28px] bg-surface px-4 pb-6 pt-[10px] shadow-sheet",
           className,
         )}
       >
-        <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-[34px] rounded-full bg-white/[.18]" />
+        <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-10 rounded-full bg-line" />
         {children}
       </div>
     </>

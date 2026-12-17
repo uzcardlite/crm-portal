@@ -23,17 +23,17 @@ const GROUPS = [
   {
     label: "Farzandim haqida",
     items: [
-      { to: "/schedule", icon: CalendarDays, title: "Dars jadvali", note: "Haftalik jadval" },
-      { to: "/payments", icon: CreditCard, title: "To'lovlar", note: "Tarix va keyingi to'lov" },
-      { to: "/stars", icon: Star, title: "Yulduzchalar", note: "Qayerdan yig'ilgani" },
+      { to: "/schedule", icon: CalendarDays, title: "Dars jadvali" },
+      { to: "/payments", icon: CreditCard, title: "To'lovlar" },
+      { to: "/stars", icon: Star, title: "Yulduzchalar" },
     ],
   },
   {
     label: "Ilova",
     items: [
-      { to: "/notifications", icon: Bell, title: "Bildirishnomalar", note: "Qaysi xabarlar ko'rinsin" },
-      { to: "/about", icon: Building2, title: "Markaz haqida", note: "Aloqa va ma'lumot" },
-      { href: SUPPORT_URL, external: true, icon: Headset, title: "Texnik yordam", note: "Savol va takliflar · @nyordam" },
+      { to: "/notifications", icon: Bell, title: "Bildirishnomalar" },
+      { to: "/about", icon: Building2, title: "Markaz haqida" },
+      { href: SUPPORT_URL, external: true, icon: Headset, title: "Texnik yordam" },
     ],
   },
 ];
@@ -63,40 +63,31 @@ export default function Drawer({ open, onClose }) {
         type="button"
         aria-label="Menyuni yopish"
         onClick={onClose}
-        className="fixed inset-0 z-40 animate-fade-in bg-black/65 backdrop-blur-[2px]"
+        className="fixed inset-0 z-40 animate-fade-in bg-navy/40"
       />
 
-      <aside className="fixed inset-y-0 left-0 z-50 flex w-[82%] max-w-[340px] animate-drawer-in flex-col overflow-hidden border-r border-white/[.09] bg-surface-2 shadow-drawer">
-        <span aria-hidden="true" className="layer-grid" />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-16 -top-20 z-0 h-[220px] w-[220px] rounded-full bg-[radial-gradient(circle,rgba(236,138,69,.32),transparent_70%)]"
-        />
-
+      <aside className="fixed inset-y-0 left-0 z-50 flex w-[82%] max-w-[340px] animate-drawer-in flex-col overflow-hidden rounded-r-[28px] bg-surface shadow-drawer">
         {/* the parent themselves, not the child */}
-        <div className="relative z-[2] flex items-center gap-3 px-4 pb-4 pt-12">
-          <Avatar size="lg" glow />
+        <div className="flex items-center gap-3 px-4 pb-4 pt-12">
+          <Avatar size="lg" />
           <span className="min-w-0 flex-1">
-            <b className="block truncate font-display text-[16.5px] font-bold tracking-tight text-ink">
+            <b className="block truncate font-display text-[19px] font-semibold text-ink">
               {parentName || "Ota-ona"}
             </b>
-            {phone && <span className="mt-0.5 block text-[11px] font-semibold text-ink-faint">{phone}</span>}
+            {phone && <span className="mt-0.5 block text-[13px] text-ink-faint tnum">{phone}</span>}
           </span>
           <Link
             to="/profile"
             aria-label="Profilni tahrirlash"
-            className="grid h-8 w-8 flex-none place-items-center rounded-[10px] border border-line bg-black/[.28] text-ink-faint"
+            className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-surface-sunken text-ink-soft"
           >
-            <Pencil size={15} strokeWidth={2.2} />
+            <Pencil size={17} strokeWidth={2.2} />
           </Link>
         </div>
 
         {students.length > 1 && (
-          <div className="relative z-[2] px-4 pb-4">
-            <span className="text-[10px] font-bold uppercase tracking-[.09em] text-ink-faint">
-              Farzandlarim
-            </span>
-            <div className="mt-2.5 flex gap-2">
+          <div className="px-4 pb-4">
+            <div className="flex gap-2">
               {students.map((student) => {
                 const active = String(student.id) === activeStudentId;
                 return (
@@ -105,12 +96,12 @@ export default function Drawer({ open, onClose }) {
                     type="button"
                     onClick={() => selectStudent(String(student.id))}
                     className={cn(
-                      "flex flex-1 items-center gap-2 rounded-[12px] border px-2.5 py-2 transition-colors",
-                      active ? "border-carrot/[.34] bg-carrot/[.14]" : "border-line bg-black/[.26]",
+                      "flex flex-1 items-center gap-2 rounded-2xl border-2 px-2.5 py-2 transition-colors",
+                      active ? "border-brand bg-brand-soft" : "border-transparent bg-surface-sunken",
                     )}
                   >
                     <Avatar src={student.photo_url} size="sm" />
-                    <span className={cn("truncate text-[11.5px] font-bold", active ? "text-carrot-bright" : "text-ink-soft")}>
+                    <span className={cn("truncate text-[14px] font-semibold", active ? "text-brand" : "text-ink")}>
                       {student.full_name?.split(" ")[0]}
                     </span>
                   </button>
@@ -120,26 +111,18 @@ export default function Drawer({ open, onClose }) {
           </div>
         )}
 
-        <nav className="relative z-[2] flex-1 overflow-y-auto px-3">
+        <nav className="flex-1 overflow-y-auto px-3">
           {GROUPS.map((group) => (
-            <div key={group.label}>
-              <p className="px-1 pb-2 pt-3.5 text-[10px] font-bold uppercase tracking-[.09em] text-ink-faint">
-                {group.label}
-              </p>
-              {group.items.map(({ to, href, external, icon: Icon, title, note, soon }) => {
+            <div key={group.label} className="border-t border-line py-2">
+              {group.items.map(({ to, href, external, icon: Icon, title, soon }) => {
                 const row = (
                   <>
-                    <span className="grid h-10 w-10 flex-none place-items-center rounded-btn border border-line bg-black/[.28] text-ink-soft">
+                    <span className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-surface-sunken text-ink">
                       <Icon size={19} strokeWidth={2.1} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block text-[13.5px] font-bold text-ink">{title}</b>
-                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-ink-faint">
-                        {note}
-                      </span>
-                    </span>
+                    <b className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{title}</b>
                     {soon ? (
-                      <span className="flex-none rounded-full bg-black/30 px-2 py-0.5 text-[9px] font-bold text-ink-faint">
+                      <span className="flex-none rounded-full bg-surface-sunken px-2 py-0.5 text-[11px] font-semibold text-ink-faint">
                         tez orada
                       </span>
                     ) : (
@@ -152,7 +135,7 @@ export default function Drawer({ open, onClose }) {
                 // tapping through to a redirect would read as a broken app.
                 if (soon) {
                   return (
-                    <div key={to || href} className="flex items-center gap-3 rounded-[13px] p-3 opacity-55">
+                    <div key={to || href} className="flex items-center gap-3 rounded-2xl px-2 py-2 opacity-55">
                       {row}
                     </div>
                   );
@@ -167,7 +150,7 @@ export default function Drawer({ open, onClose }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={openSupport}
-                      className="flex items-center gap-3 rounded-[13px] p-3 transition-colors hover:bg-white/[.04]"
+                      className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
                     >
                       {row}
                     </a>
@@ -182,7 +165,7 @@ export default function Drawer({ open, onClose }) {
                       key={href}
                       href={href}
                       download
-                      className="flex items-center gap-3 rounded-[13px] p-3 transition-colors hover:bg-white/[.04]"
+                      className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
                     >
                       {row}
                     </a>
@@ -194,7 +177,7 @@ export default function Drawer({ open, onClose }) {
                     key={to}
                     to={to}
                     onClick={onClose}
-                    className="flex items-center gap-3 rounded-[13px] p-3 transition-colors hover:bg-white/[.04]"
+                    className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
                   >
                     {row}
                   </Link>
@@ -204,16 +187,16 @@ export default function Drawer({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="relative z-[2] border-t border-line px-4 pb-5 pt-3">
+        <div className="border-t border-line px-4 pb-5 pt-3">
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-2.5 text-[13px] font-bold text-rose"
+            className="flex items-center gap-2.5 text-[15px] font-semibold text-rose"
           >
             <LogOut size={17} strokeWidth={2.2} />
             Chiqish
           </button>
-          <p className="mt-3 text-[9.5px] font-semibold text-ink-faint">Farzandim · 1.0.0</p>
+          <p className="mt-3 text-[12px] text-ink-faint">Farzandim · 1.0.0</p>
         </div>
       </aside>
     </>

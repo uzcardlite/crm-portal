@@ -6,14 +6,14 @@ import { cn } from "../../utils/cn";
 // the drawer — a fifth tab would make none of them findable.
 const TABS = [
   { to: "/", label: "Asosiy", icon: Home, end: true },
-  { to: "/grades", label: "Baholash", icon: GraduationCap },
+  { to: "/grades", label: "Baholar", icon: GraduationCap },
   { to: "/attendance", label: "Davomat", icon: CalendarCheck },
   { to: "/chat", label: "Chatlar", icon: MessageCircle, badge: true },
 ];
 
 export default function TabBar({ unreadChats = 0 }) {
   return (
-    <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center justify-around rounded-[26px] border border-white/[.09] bg-surface/[.92] px-2 py-[10px] shadow-tabbar backdrop-blur-xl">
+    <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center justify-around rounded-[26px] bg-surface px-2 py-2 shadow-tabbar">
       {TABS.map(({ to, label, icon: Icon, end, badge }) => (
         <NavLink
           key={to}
@@ -21,8 +21,8 @@ export default function TabBar({ unreadChats = 0 }) {
           end={end}
           className={({ isActive }) =>
             cn(
-              "relative flex flex-col items-center gap-1 transition-colors",
-              isActive ? "text-carrot-bright" : "text-ink-faint",
+              "relative flex min-w-[68px] flex-col items-center gap-0.5 transition-colors",
+              isActive ? "text-brand" : "text-ink-faint",
             )
           }
         >
@@ -31,18 +31,18 @@ export default function TabBar({ unreadChats = 0 }) {
               {badge && unreadChats > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 right-1.5 h-2 w-2 rounded-full bg-rose shadow-glow-rose"
+                  className="absolute right-4 top-1 z-10 h-2.5 w-2.5 rounded-full border-2 border-surface bg-rose"
                 />
               )}
               <span
                 className={cn(
-                  "grid h-11 w-11 place-items-center rounded-2xl transition-colors",
-                  isActive && "bg-carrot-grad text-[#2A1206] shadow-glow",
+                  "grid h-9 w-14 place-items-center rounded-btn transition-colors",
+                  isActive && "bg-brand text-white shadow-brand",
                 )}
               >
                 <Icon size={21} strokeWidth={isActive ? 2.3 : 2.1} />
               </span>
-              <span className="text-[10.5px] font-bold">{label}</span>
+              <span className="text-[12px] font-semibold">{label}</span>
             </>
           )}
         </NavLink>
