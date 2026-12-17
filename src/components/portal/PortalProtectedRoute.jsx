@@ -8,7 +8,7 @@ export default function PortalProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
+      <div className="flex min-h-dvh items-center justify-center bg-bg">
         <Spinner size={32} />
       </div>
     );

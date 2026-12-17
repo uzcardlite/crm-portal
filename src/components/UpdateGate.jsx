@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
-
-// Bump this on every store release. The bundled app compares it against the
-// remote app-version.json; a newer remote version triggers the update prompt.
-export const APP_VERSION = "1.0.1";
+import { APP_VERSION } from "../constants/version";
 
 // Where the latest version metadata lives (always fetched from the live web,
 // even from inside the offline-first bundled app).
@@ -62,33 +59,31 @@ export default function UpdateGate() {
   const isMigrate = mode === "migrate";
   return (
     <div className="fixed inset-x-0 top-0 z-[9998] flex justify-center px-3 pt-[max(0.5rem,env(safe-area-inset-top))]">
-      <div className="flex w-full max-w-md items-center gap-3 rounded-card border border-line bg-surface-2 px-4 py-3 text-ink shadow-glow-sm">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-btn bg-carrot-grad text-ink">
-          <Download size={18} />
+      <div className="flex w-full max-w-md items-center gap-3 rounded-card bg-surface p-3 text-ink shadow-float">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-brand-soft text-brand">
+          <Download size={19} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[13.5px] font-bold leading-tight">
-            {isMigrate ? "Yangi rasmiy ilova chiqdi" : "Yangi versiya tayyor"}
+          <div className="text-[15px] font-semibold leading-tight">
+            {isMigrate ? "Yangi ilova" : "Yangi versiya"}
           </div>
-          <div className="truncate text-[11.5px] text-ink-soft">
-            {info.notes || (isMigrate ? "Farzandim ilovasini yangilang" : `Versiya ${info.version}`)}
-          </div>
+          <div className="truncate text-[13px] text-ink-faint">{info.notes || info.version}</div>
         </div>
         <a
           href={info.url}
           target="_blank"
           rel="noreferrer"
-          className="flex-shrink-0 rounded-btn bg-carrot-grad px-3.5 py-2 text-xs font-extrabold text-ink"
+          className="grid h-10 flex-none place-items-center rounded-btn bg-brand px-4 text-[14px] font-semibold text-white"
         >
-          Yuklab olish
+          Yuklash
         </a>
         <button
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Yopish"
-          className="flex-shrink-0 text-ink-faint transition-colors hover:text-ink"
+          className="grid h-10 w-8 flex-none place-items-center text-ink-faint"
         >
-          <X size={16} />
+          <X size={17} />
         </button>
       </div>
     </div>
