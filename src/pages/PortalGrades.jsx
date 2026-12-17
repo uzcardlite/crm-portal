@@ -18,16 +18,9 @@ export default function PortalGrades() {
 
   return (
     <PageShell>
-      <PageTitle
-        title="Baholash"
-        subtitle={
-          grades.subjects.length > 0
-            ? grades.subjects.map((subject) => subject.subject).join(" · ")
-            : null
-        }
-      />
+      <PageTitle title="Baholar" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         <PeriodSegment periods={PERIODS} value={period} onChange={setPeriod} />
 
         {grades.error ? (
@@ -52,7 +45,7 @@ export default function PortalGrades() {
 
             <SubjectList subjects={grades.subjects} />
 
-            <RecentGrades grades={grades.recent} teacherOf={grades.teacherOf} />
+            <RecentGrades grades={grades.recent} />
           </>
         )}
       </div>

@@ -1,28 +1,19 @@
 import Card from "../ui/Card";
-import EmptyState from "../ui/EmptyState";
 import SectionHeader from "../ui/SectionHeader";
-import { TrendingUp } from "lucide-react";
 import { cn } from "../../utils/cn";
 
 // Six months as one line. A single month's 87% says nothing on its own — the
-// direction is the whole point, so the last point is lit and the rest is quiet.
-const W = 272;
-const H = 96;
-const PAD_X = 8;
-const TOP = 14;
-const BOTTOM = 78;
+// direction is the whole point, so only the last point is named.
+const W = 326;
+const H = 132;
+const PAD_X = 22;
+const TOP = 46;
+const BOTTOM = 112;
 
 export default function TrendChart({ points = [] }) {
   const scored = points.filter((point) => point.value !== null);
-
-  if (scored.length < 2) {
-    return (
-      <Card>
-        <SectionHeader title="O'sish grafigi" aside="6 oy" />
-        <EmptyState icon={TrendingUp} text="Grafik uchun kamida ikki oylik baho kerak" />
-      </Card>
-    );
-  }
+  // One month is a dot, not a direction.
+  if (scored.length < 2) return null;
 
   // The scale spans the data, not 0–100: a run of 88–94 would otherwise draw as
   // a flat line and hide exactly the movement this chart exists to show.
@@ -42,54 +33,60 @@ export default function TrendChart({ points = [] }) {
 
   const drawn = coords.filter((point) => point.y !== null);
   const line = drawn.map((point) => `${point.x} ${point.y}`).join(" L ");
-  const area = `M ${line} L ${drawn[drawn.length - 1].x} ${H - 8} L ${drawn[0].x} ${H - 8} Z`;
+  const area = `M ${line} L ${drawn[drawn.length - 1].x} ${H} L ${drawn[0].x} ${H} Z`;
   const last = drawn[drawn.length - 1];
 
   return (
     <Card>
-      <SectionHeader title="O'sish grafigi" aside="6 oy" />
+      <SectionHeader title="O'sish" />
 
-      <div className="mt-3">
-        <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Oxirgi olti oydagi o'rtacha baho">
-          <defs>
-            <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#34C9A3" stopOpacity=".38" />
-              <stop offset="100%" stopColor="#34C9A3" stopOpacity="0" />
-            </linearGradient>
-          </defs>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="mt-1 block w-full text-brand"
+        role="img"
+        aria-label={`Oxirgi olti oy: ${drawn.map((point) => `${point.label} ${point.value}%`).join(", ")}`}
+      >
+        <defs>
+          <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity=".26" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
 
-          {[20, 46, 72].map((y) => (
-            <line key={y} x1="0" y1={y} x2={W} y2={y} stroke="#ffffff" strokeOpacity=".05" />
-          ))}
+        <path d={area} fill="url(#trend-fill)" />
+        <path
+          d={`M ${line}`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx={last.x} cy={last.y} r="6" strokeWidth="3" stroke="currentColor" className="fill-surface" />
 
-          <path d={area} fill="url(#trend-fill)" />
-          <path
-            d={`M ${line}`}
-            fill="none"
-            stroke="#34C9A3"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <rect x={last.x - 22} y={last.y - 38} width="44" height="25" rx="9" className="fill-navy" />
+        <text
+          x={last.x}
+          y={last.y - 21}
+          textAnchor="middle"
+          className="fill-white text-[13px] font-semibold"
+        >
+          {last.value}%
+        </text>
+      </svg>
 
-          <circle cx={last.x} cy={last.y} r="9" fill="#34C9A3" fillOpacity=".22" />
-          <circle cx={last.x} cy={last.y} r="4.2" fill="#34C9A3" />
-          <circle cx={last.x} cy={last.y} r="1.8" fill="#241C16" />
-        </svg>
-
-        <div className="mt-1.5 flex">
-          {points.map((point, index) => (
-            <span
-              key={point.key}
-              className={cn(
-                "flex-1 text-center text-[8px] font-bold",
-                index === points.length - 1 ? "text-teal" : "text-ink-faint",
-              )}
-            >
-              {point.label}
-            </span>
-          ))}
-        </div>
+      <div className="mt-1 flex justify-between">
+        {points.map((point, index) => (
+          <span
+            key={point.key}
+            className={cn(
+              "w-11 text-center text-[12px]",
+              index === points.length - 1 ? "font-bold text-ink" : "font-medium text-ink-faint",
+            )}
+          >
+            {point.label}
+          </span>
+        ))}
       </div>
     </Card>
   );

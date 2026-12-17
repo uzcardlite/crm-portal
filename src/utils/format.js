@@ -60,6 +60,16 @@ export function formatMoney(value) {
   return `${groupThousands(value)} so'm`;
 }
 
+// "2026-12-03T10:30:00Z" -> "3-dekabr"; another year keeps its number:
+// "3-dekabr 2025".
+export function formatDayMonth(value) {
+  if (!value) return EMPTY_VALUE;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return EMPTY_VALUE;
+  const year = date.getFullYear() === new Date().getFullYear() ? "" : ` ${date.getFullYear()}`;
+  return `${date.getDate()}-${MONTH_NAMES[date.getMonth()].toLowerCase()}${year}`;
+}
+
 // "2026-07" or "2026-07-01" -> "Iyul 2026"
 export function formatMonth(value) {
   if (!value) return EMPTY_VALUE;

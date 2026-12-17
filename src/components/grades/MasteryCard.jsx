@@ -1,58 +1,39 @@
+import Card from "../ui/Card";
 import Ring from "../ui/Ring";
 import Skeleton from "../ui/Skeleton";
 import { cn } from "../../utils/cn";
 
-// One big ring and the two facts a parent would ask for next: the familiar
-// five-point average, and how many marks it was built from — an 87% off three
-// marks is not the same claim as an 87% off twenty-four.
-function Fact({ label, value, unit }) {
+// One ring and the facts a parent would ask for next: the familiar five-point
+// average, how many marks it was built from — an 87% off three marks is not
+// the same claim as an 87% off twenty-four — and which way it moved.
+function Fact({ label, value, tint }) {
   return (
-    <div>
-      <div className="text-[8.5px] font-bold uppercase tracking-[.07em] text-ink-faint">
-        {label}
-      </div>
-      <div className="mt-0.5 font-display text-[17px] font-bold leading-none tracking-tight text-ink tnum">
-        {value}
-        {unit && <small className="text-[10px] font-semibold text-ink-faint">{unit}</small>}
-      </div>
+    <div className={cn("flex h-10 items-center justify-between rounded-xl px-3.5", tint)}>
+      <span className="text-[14px] font-medium text-ink-soft">{label}</span>
+      <b className="font-display text-[18px] font-semibold text-ink">{value}</b>
     </div>
   );
 }
 
 export default function MasteryCard({ percent, average5, total, delta, loading }) {
-  if (loading) return <Skeleton className="h-[122px] rounded-card" />;
+  if (loading) return <Skeleton className="h-[168px] rounded-card" />;
+
+  const moved = typeof delta === "number" && delta !== 0;
 
   return (
-    <div className="relative overflow-hidden rounded-card border border-line bg-surface p-[15px]">
-      <span
-        aria-hidden="true"
-        className="absolute -right-12 -top-14 h-[150px] w-[150px] rounded-full bg-[radial-gradient(circle,rgba(52,201,163,.24),transparent_70%)]"
-      />
-      <div className="relative flex items-center gap-[15px]">
-        <Ring
-          size="lg"
-          hue="teal"
-          percent={percent ?? 0}
-          value={percent ?? 0}
-          unit="%"
-          label="o'zlash."
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-[9px]">
-          <Fact label="O'rtacha baho" value={average5 ?? "—"} unit={average5 ? "/5.0" : null} />
-          <Fact label="Jami baholar" value={total} unit=" ta" />
-          {typeof delta === "number" && delta !== 0 && (
-            <span
-              className={cn(
-                "inline-flex w-fit items-center gap-1 rounded-full px-2 py-[3px] text-[9.5px] font-extrabold",
-                delta > 0 ? "bg-teal/15 text-teal" : "bg-rose/15 text-rose",
-              )}
-            >
-              {delta > 0 ? "↑" : "↓"} o'tgan davrdan {delta > 0 ? "+" : ""}
-              {delta}%
-            </span>
-          )}
-        </div>
+    <Card className="flex items-center gap-4">
+      <Ring percent={percent ?? 0} value={percent ?? "—"} unit={percent === null ? null : "%"} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Fact label="O'rtacha" value={average5 ?? "—"} tint="bg-tint-lilac" />
+        <Fact label="Baholar" value={total} tint="bg-tint-sky" />
+        {moved && (
+          <Fact
+            label="O'zgarish"
+            value={`${delta > 0 ? "+" : "−"}${Math.abs(delta)}%`}
+            tint={delta > 0 ? "bg-tint-mint" : "bg-tint-rose"}
+          />
+        )}
       </div>
-    </div>
+    </Card>
   );
 }

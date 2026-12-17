@@ -1,22 +1,26 @@
-import { Lightbulb } from "lucide-react";
+import { cn } from "../../utils/cn";
 
-// The comparison a parent would otherwise have to make themselves, made for
-// them. Only shown when there are at least two subjects to compare.
+function Side({ label, subject, tint }) {
+  return (
+    <div className={cn("min-w-0 rounded-card p-4", tint)}>
+      <span className="text-[14px] font-medium text-ink-soft">{label}</span>
+      <b className="mt-2.5 block font-display text-[28px] font-semibold leading-none text-ink">
+        {subject.percent}%
+      </b>
+      <span className="mt-2 block truncate text-[14px] font-medium text-ink">{subject.subject}</span>
+    </div>
+  );
+}
+
+// The comparison a parent would otherwise have to make themselves. Only shown
+// when there are two subjects that actually differ.
 export default function Insight({ insight }) {
-  if (!insight) return null;
+  if (!insight || insight.best.percent === insight.worst.percent) return null;
 
   return (
-    <div className="flex items-start gap-[9px] rounded-[15px] border border-carrot/[.26] bg-carrot/[.08] px-3 py-[11px]">
-      <span className="grid h-[22px] w-[22px] flex-none place-items-center rounded-[7px] bg-carrot/[.18] text-carrot-bright">
-        <Lightbulb size={12} />
-      </span>
-      <p className="text-[10.5px] font-semibold leading-relaxed text-ink">
-        Eng kuchli fan — <b className="text-carrot-bright">{insight.best.subject} ({insight.best.percent}%)</b>.
-        {" "}Eng ko'p yordam kerak bo'lgani — <b className="text-carrot-bright">{insight.worst.subject} ({insight.worst.percent}%)</b>
-        {typeof insight.worst.delta === "number" && insight.worst.delta < 0
-          ? `, bu davrda ${Math.abs(insight.worst.delta)}% tushdi.`
-          : "."}
-      </p>
+    <div className="grid grid-cols-2 gap-3">
+      <Side label="Kuchli" subject={insight.best} tint="bg-tint-mint" />
+      <Side label="Yordam kerak" subject={insight.worst} tint="bg-tint-peach" />
     </div>
   );
 }
