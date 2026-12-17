@@ -146,7 +146,7 @@ export default function Drawer({ open, onClose }) {
                 // tapping through to a redirect would read as a broken app.
                 if (soon) {
                   return (
-                    <div key={to || href} className="flex items-center gap-3 rounded-2xl px-2 py-2 opacity-55">
+                    <div key={to || href} className="flex items-center gap-3 rounded-2xl px-2 py-1 opacity-55">
                       {row}
                     </div>
                   );
@@ -161,7 +161,7 @@ export default function Drawer({ open, onClose }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={openSupport}
-                      className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
+                      className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-colors hover:bg-surface-sunken"
                     >
                       {row}
                     </a>
@@ -176,7 +176,7 @@ export default function Drawer({ open, onClose }) {
                       key={href}
                       href={href}
                       download
-                      className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
+                      className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-colors hover:bg-surface-sunken"
                     >
                       {row}
                     </a>
@@ -188,7 +188,7 @@ export default function Drawer({ open, onClose }) {
                     key={to}
                     to={to}
                     onClick={onClose}
-                    className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-sunken"
+                    className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-colors hover:bg-surface-sunken"
                   >
                     {row}
                   </Link>
@@ -201,19 +201,19 @@ export default function Drawer({ open, onClose }) {
           </div>
         </nav>
 
-        <div className="border-t border-line px-4 pb-5 pt-3">
+        <div className="flex items-center justify-between border-t border-line px-4 pb-5 pt-3">
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-2.5 text-[15px] font-semibold text-rose"
+            className="flex h-10 items-center gap-2.5 text-[15px] font-semibold text-rose"
           >
             <LogOut size={17} strokeWidth={2.2} />
             Chiqish
           </button>
-          <p className="mt-4 flex items-center gap-2 text-[13px] text-ink-faint">
-            <Logo className="h-6 w-auto" />
+          <span className="flex items-center gap-2 text-[13px] text-ink-faint">
             {APP_VERSION}
-          </p>
+            <Logo className="h-6 w-auto" />
+          </span>
         </div>
       </aside>
     </>
