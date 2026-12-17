@@ -48,6 +48,9 @@ Savollar: info@ncrm.uz
 | Feature graphic | 1024×500 | `farzandim-assets/feature-graphic.png` ✅ |
 | Skrinshotlar | 5 ta, 1080×1920 (9:16) | `farzandim-assets/screenshots/` ✅ |
 
+Yangi dizayn va qishki logotip uchun materiallar `farzandim-assets/qish/` da
+(ikonka, feature graphic, 7 ta skrinshot) — yangi AAB bilan **birga** qo'yiladi.
+
 Ekranlar: Bosh sahifa, Davomat, To'lovlar, Dars jadvali, Chat. Hammasi
 o'ylab topilgan demo markazdan ("Ziyo Nur o'quv markazi") olingan — haqiqiy
 o'quvchi ma'lumoti yo'q. Qayta olish: lokal bazada
