@@ -74,10 +74,11 @@ export default function StatCards({ attendance, mastery, behaviour, payment, loa
         value={attendance.total > 0 ? attendance.present : "—"}
         unit={attendance.total > 0 ? `/ ${attendance.total}` : null}
         pill={
-          attendance.streak > 1 ? (
+          attendance.streak.count > 1 ? (
             <>
               <Flame size={13} className="fill-current text-[#FDBA4D]" aria-label="Ketma-ket" />
-              {attendance.streak}
+              {attendance.streak.count}
+              {attendance.streak.open && "+"}
             </>
           ) : null
         }

@@ -3,6 +3,7 @@ import { getPortalDailyGrades, getPortalGrades, getPortalSchedule } from "../api
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "./usePortalResource";
 import { MONTH_NAMES } from "../utils/format";
+import { toIsoDate } from "../utils/portalSchedule";
 
 // Exam marks and daily marks are two endpoints but one thing to a parent, so
 // they are folded into a single list of "a mark, on a subject, on a day" and
@@ -30,7 +31,7 @@ function monthKey(value) {
 // "quarter" means three whole months, not ninety days from today.
 function windowStart(months, today) {
   const start = new Date(today.getFullYear(), today.getMonth() - (months - 1), 1);
-  return start.toISOString().slice(0, 10);
+  return toIsoDate(start);
 }
 
 export function useGradesData(periodKey = "month") {
@@ -145,7 +146,7 @@ export function useGradesData(periodKey = "month") {
     const points = [];
     for (let back = 5; back >= 0; back -= 1) {
       const date = new Date(today.getFullYear(), today.getMonth() - back, 1);
-      const key = date.toISOString().slice(0, 7);
+      const key = toIsoDate(date).slice(0, 7);
       const value = average(all.filter((row) => monthKey(row.date) === key));
       points.push({
         key,

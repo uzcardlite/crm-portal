@@ -3,6 +3,7 @@ import { getPortalAttendance, getPortalTurnstile } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "./usePortalResource";
 import { formatClock, MONTH_NAMES } from "../utils/format";
+import { isoDayOf, toIsoDate } from "../utils/portalSchedule";
 
 // The month on screen is one request; the ring above it may cover more. Both
 // are driven from the same cursor so "‹ Iyul" moves the whole page back, not
@@ -52,7 +53,7 @@ export function useAttendanceData(periodKey = "month") {
   const enabled = Boolean(activeStudentId);
 
   const today = useMemo(() => new Date(), []);
-  const todayIso = today.toISOString().slice(0, 10);
+  const todayIso = toIsoDate(today);
   const [cursor, setCursor] = useState({
     year: today.getFullYear(),
     month: today.getMonth() + 1,
@@ -116,7 +117,7 @@ export function useAttendanceData(periodKey = "month") {
   const gates = useMemo(() => {
     const byDate = {};
     (turnstile.data ?? []).forEach((event) => {
-      const date = String(event.event_time).slice(0, 10);
+      const date = isoDayOf(event.event_time);
       if (!byDate[date]) byDate[date] = { in: null, out: null };
       const clock = formatClock(event.event_time);
       if (event.direction === "in") {

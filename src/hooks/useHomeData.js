@@ -14,10 +14,9 @@ import {
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "./usePortalResource";
 import { formatRelativeDate, formatTime, MONTH_NAMES } from "../utils/format";
+import { dayKeyFromDate, isoDayOf, toIsoDate } from "../utils/portalSchedule";
 
 // Everything the home screen shows, assembled from the endpoints that exist.
-
-const WEEKDAY_SHORT = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 
 function toDate(value) {
   return value instanceof Date ? value : new Date(value);
@@ -31,16 +30,18 @@ function behaviourScore(rows) {
 }
 
 // How many of the most recent lessons in a row the student attended. Future
-// lessons are skipped rather than breaking the run — nothing has happened yet.
+// lessons, and ones the teacher has not marked yet, are skipped rather than
+// breaking the run — nothing is known about them. Only this month is loaded
+// here, so a run reaching back to its start may be longer: `open` says so.
 function currentStreak(lessons, todayIso) {
-  let streak = 0;
+  let count = 0;
   for (let index = lessons.length - 1; index >= 0; index -= 1) {
     const lesson = lessons[index];
-    if (lesson.date > todayIso) continue;
-    if (lesson.status === "present" || lesson.status === "late") streak += 1;
-    else break;
+    if (lesson.date > todayIso || !lesson.status) continue;
+    if (lesson.status !== "present" && lesson.status !== "late") return { count, open: false };
+    count += 1;
   }
-  return streak;
+  return { count, open: true };
 }
 
 export function useHomeData() {
@@ -48,7 +49,7 @@ export function useHomeData() {
   const enabled = Boolean(activeStudentId);
 
   const today = useMemo(() => new Date(), []);
-  const todayIso = today.toISOString().slice(0, 10);
+  const todayIso = toIsoDate(today);
 
   const loadAttendance = useCallback(
     () => getPortalAttendance(activeStudentId, today.getFullYear(), today.getMonth() + 1),
@@ -75,18 +76,18 @@ export function useHomeData() {
   const friends = usePortalResource(loadFriends, enabled);
   const ranking = usePortalResource(loadRanking, enabled);
 
-  // --- attendance thread (this week only, not the whole month) -------------
+  // --- attendance thread (this week only, Monday first) -------------
   const lessons = useMemo(() => attendance.data?.lessons ?? [], [attendance.data]);
 
   const weekStartIso = useMemo(() => {
     const d = new Date(today);
-    d.setDate(d.getDate() - d.getDay());
-    return d.toISOString().slice(0, 10);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return toIsoDate(d);
   }, [today]);
   const weekEndIso = useMemo(() => {
     const d = new Date(today);
-    d.setDate(d.getDate() - d.getDay() + 6);
-    return d.toISOString().slice(0, 10);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 6);
+    return toIsoDate(d);
   }, [today]);
 
   const weekLessons = useMemo(
@@ -117,9 +118,9 @@ export function useHomeData() {
 
   // --- mastery -------------------------------------------------------------
   const thisMonthKey = todayIso.slice(0, 7);
-  const lastMonthKey = new Date(today.getFullYear(), today.getMonth() - 1, 1)
-    .toISOString()
-    .slice(0, 7);
+  const lastMonthKey = toIsoDate(
+    new Date(today.getFullYear(), today.getMonth() - 1, 1),
+  ).slice(0, 7);
 
   function averagePercent(rows) {
     const scored = rows.filter((row) => Number(row.max_score) > 0);
@@ -175,7 +176,7 @@ export function useHomeData() {
   // --- today's timeline ----------------------------------------------------
   const timeline = useMemo(() => {
     const events = (turnstile.data ?? [])
-      .filter((event) => String(event.event_time).slice(0, 10) === todayIso)
+      .filter((event) => isoDayOf(event.event_time) === todayIso)
       .map((event) => ({
         kind: event.direction === "in" ? "gate_in" : "gate_out",
         title: event.direction === "in" ? "Markazga kirdi" : "Markazdan chiqdi",
@@ -184,23 +185,23 @@ export function useHomeData() {
         at: event.event_time,
       }));
 
-    const weekday = WEEKDAY_SHORT[today.getDay()].toLowerCase();
+    const weekday = dayKeyFromDate(today);
     (schedule.data ?? []).forEach((item) => {
-      const meetsToday = (item.sessions ?? []).some(
-        (session) => session.day?.slice(0, 2).toLowerCase() === weekday.slice(0, 2),
-      );
-      if (!meetsToday || !item.time) return;
+      // The session carries the day's own time; the group's is only a default.
+      const session = (item.sessions ?? []).find((row) => row.day === weekday);
+      const time = session?.time || item.time;
+      if (!session || !time) return;
       events.push({
         kind: "lesson",
         title: `${item.group_name} boshlanadi`,
         detail: item.teacher_name || null,
-        time: item.time,
-        at: `${todayIso}T${item.time}`,
+        time,
+        at: `${todayIso}T${time}`,
       });
     });
 
     (reactions.data ?? [])
-      .filter((row) => String(row.created_at).slice(0, 10) === todayIso)
+      .filter((row) => isoDayOf(row.created_at) === todayIso)
       .forEach((row) => {
         events.push({
           kind: "reaction",
@@ -211,7 +212,8 @@ export function useHomeData() {
         });
       });
 
-    return events.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    // Compared as instants: gate times arrive in UTC, lesson times are local.
+    return events.sort((a, b) => new Date(a.at) - new Date(b.at));
   }, [turnstile.data, schedule.data, reactions.data, today, todayIso]);
 
   // --- this month's reaction badges (scattered around the avatar) ----------
@@ -221,7 +223,7 @@ export function useHomeData() {
   const monthReactions = useMemo(
     () =>
       (reactions.data ?? [])
-        .filter((row) => String(row.created_at).slice(0, 7) === thisMonthKey)
+        .filter((row) => isoDayOf(row.created_at).slice(0, 7) === thisMonthKey)
         .map((row) => ({
           id: row.id,
           emoji: row.emoji,
@@ -305,7 +307,7 @@ export function useHomeData() {
   const inCentre =
     Boolean(lastGate) &&
     lastGate.direction === "in" &&
-    String(lastGate.event_time).slice(0, 10) === todayIso;
+    isoDayOf(lastGate.event_time) === todayIso;
 
   // --- payment card --------------------------------------------------------
   const debt = payments.data?.debt;
