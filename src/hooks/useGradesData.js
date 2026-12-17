@@ -15,8 +15,6 @@ export const PERIODS = [
   { key: "year", label: "Yil", months: 12 },
 ];
 
-const SUBJECT_HUES = ["teal", "sky", "carrot", "amber", "rose"];
-
 function percentOf(score, maxScore) {
   const max = Number(maxScore) || 0;
   if (max <= 0) return null;
@@ -137,8 +135,7 @@ export function useGradesData(periodKey = "month") {
 
     return rows
       .filter((row) => row.percent !== null)
-      .sort((a, b) => b.percent - a.percent)
-      .map((row, index) => ({ ...row, hue: SUBJECT_HUES[index % SUBJECT_HUES.length] }));
+      .sort((a, b) => b.percent - a.percent);
   }, [inPeriod, previous, teacherOf]);
 
   // --- six-month trend -----------------------------------------------------

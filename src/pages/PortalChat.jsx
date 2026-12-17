@@ -155,7 +155,7 @@ export default function PortalChat() {
                 ))}
               </div>
             ) : threads.error ? (
-              <PortalErrorState title="Suhbatlarni yuklab bo'lmadi" onRetry={threads.reload} />
+              <PortalErrorState onRetry={threads.reload} />
             ) : rows.length === 0 ? (
               <EmptyState icon={MessageCircle} text={query ? "Hech narsa topilmadi" : "Hali suhbat yo'q"} />
             ) : (

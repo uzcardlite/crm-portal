@@ -127,7 +127,7 @@ export default function PortalChatThread() {
             <Skeleton className="h-16 w-4/5 self-start rounded-[20px]" />
           </>
         ) : messages.error ? (
-          <PortalErrorState title="Xabarlarni yuklab bo'lmadi" onRetry={messages.reload} />
+          <PortalErrorState onRetry={messages.reload} />
         ) : rows.length === 0 ? (
           <EmptyState icon={MessageCircle} text="Hali xabar yo'q" />
         ) : (

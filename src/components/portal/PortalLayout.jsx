@@ -61,18 +61,13 @@ export default function PortalLayout() {
   if (!loading && error) {
     content = (
       <div className="px-4 pt-6">
-        <PortalErrorState
-          size="md"
-          title="Ma'lumotni yuklab bo'lmadi"
-          description="Farzandlaringiz ro'yxatini olishda xatolik yuz berdi."
-          onRetry={reloadStudents}
-        />
+        <PortalErrorState onRetry={reloadStudents} />
       </div>
     );
   } else if (!loading && students.length === 0) {
     content = (
       <div className="flex flex-col gap-4 px-4 pt-6">
-        <EmptyState icon={UserX} text="Sizga bog'langan faol o'quvchi topilmadi. O'quv markazga murojaat qiling." />
+        <EmptyState icon={UserX} text="Farzand topilmadi. Markazga murojaat qiling." />
         <Button variant="secondary" className="w-full" onClick={logout}>
           Chiqish
         </Button>

@@ -84,7 +84,7 @@ export default function PortalPayments() {
             <Skeleton className="h-56 rounded-card" />
           </>
         ) : payments.error ? (
-          <PortalErrorState size="md" title="To'lovlarni yuklab bo'lmadi" onRetry={payments.reload} />
+          <PortalErrorState onRetry={payments.reload} />
         ) : (
           <>
             <StatusCard debt={payments.data?.debt} />

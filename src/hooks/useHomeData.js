@@ -13,7 +13,7 @@ import {
 } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "./usePortalResource";
-import { formatRelativeDate, formatTime, MONTH_NAMES } from "../utils/format";
+import { formatClock, formatDay, MONTH_NAMES } from "../utils/format";
 import { dayKeyFromDate, isoDayOf, toIsoDate } from "../utils/portalSchedule";
 
 // Everything the home screen shows, assembled from the endpoints that exist.
@@ -169,7 +169,7 @@ export function useHomeData() {
       text: row.note,
       teacher_name: row.teacher_name || "Ustoz",
       group_name: row.group_name,
-      when: formatRelativeDate(row.date),
+      when: formatDay(row.date),
     };
   }, [behaviourRows]);
 
@@ -181,7 +181,7 @@ export function useHomeData() {
         kind: event.direction === "in" ? "gate_in" : "gate_out",
         title: event.direction === "in" ? "Markazga kirdi" : "Markazdan chiqdi",
         detail: event.device_name || "Turniket",
-        time: formatTime(event.event_time),
+        time: formatClock(event.event_time),
         at: event.event_time,
       }));
 
@@ -207,7 +207,7 @@ export function useHomeData() {
           kind: "reaction",
           title: `${row.emoji} Ustoz reaksiya bosdi`,
           detail: row.note || `${row.teacher_name} · +${row.points} yulduzcha`,
-          time: formatTime(row.created_at),
+          time: formatClock(row.created_at),
           at: row.created_at,
         });
       });

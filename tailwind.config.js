@@ -54,14 +54,6 @@ export default {
           sky: v("tint-sky"),
           lilac: v("tint-lilac"),
         },
-
-        // Old brand name, still used by the screens not yet moved to the new
-        // look. Points at the new blue; delete it with the last of them.
-        carrot: {
-          DEFAULT: v("brand"),
-          bright: v("brand"),
-          deep: v("brand-deep"),
-        },
       },
 
       borderRadius: {
@@ -87,8 +79,6 @@ export default {
       backgroundImage: {
         "brand-grad": "linear-gradient(150deg, #3B82F6, #1D4ED8)",
         "navy-grad": "linear-gradient(140deg, #0B1D47, #16337A)",
-        // Same as `carrot` above: an alias for the screens still to be moved.
-        "carrot-grad": "linear-gradient(150deg, #3B82F6, #1D4ED8)",
       },
 
       keyframes: {

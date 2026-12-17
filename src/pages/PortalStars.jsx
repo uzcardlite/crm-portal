@@ -33,7 +33,7 @@ export default function PortalStars() {
 
       <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         {stars.error ? (
-          <PortalErrorState title="Yulduzchalarni yuklab bo'lmadi" onRetry={stars.reload} />
+          <PortalErrorState onRetry={stars.reload} />
         ) : loading ? (
           <Skeleton className="h-[132px] rounded-[26px]" />
         ) : (
@@ -64,7 +64,7 @@ export default function PortalStars() {
           <SectionHeader title="Ustozlardan" />
 
           {reactions.error ? (
-            <PortalErrorState title="Ro'yxatni yuklab bo'lmadi" onRetry={reactions.reload} />
+            <PortalErrorState onRetry={reactions.reload} />
           ) : loading ? (
             <div className="mt-3 flex flex-col gap-2">
               {[0, 1, 2].map((index) => (

@@ -86,7 +86,7 @@ export default function PortalSchedule() {
             <Skeleton className="h-40 rounded-card" />
           </>
         ) : schedule.error ? (
-          <PortalErrorState title="Jadvalni yuklab bo'lmadi" onRetry={schedule.reload} />
+          <PortalErrorState onRetry={schedule.reload} />
         ) : total === 0 ? (
           <Card>
             <EmptyState icon={CalendarX} text="Hali jadval yo'q" />

@@ -24,11 +24,7 @@ export default function PortalGrades() {
         <PeriodSegment periods={PERIODS} value={period} onChange={setPeriod} />
 
         {grades.error ? (
-          <PortalErrorState
-            size="md"
-            title="Baholarni yuklab bo'lmadi"
-            onRetry={grades.reload}
-          />
+          <PortalErrorState onRetry={grades.reload} />
         ) : (
           <>
             <MasteryCard
