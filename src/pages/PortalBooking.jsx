@@ -1,15 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 import { CalendarClock } from "lucide-react";
-import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
+import PageShell from "../components/layout/PageShell";
+import PageTitle from "../components/ui/PageTitle";
 import Card from "../components/ui/Card";
 import EmptyState from "../components/ui/EmptyState";
-import Modal from "../components/ui/Modal";
+import Pill from "../components/ui/Pill";
+import Row from "../components/ui/Row";
+import SectionHeader from "../components/ui/SectionHeader";
+import Sheet from "../components/ui/Sheet";
 import Skeleton from "../components/ui/Skeleton";
 import { toast } from "../components/ui/Toast";
 import PortalErrorState from "../components/portal/PortalErrorState";
-import PortalPageHeader from "../components/portal/PortalPageHeader";
-import SectionHeader from "../components/portal/SectionHeader";
 import {
   cancelPortalBooking,
   createPortalBooking,
@@ -20,14 +22,14 @@ import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
 import { BOOKING_STATUS } from "../constants/portal";
 import { getErrorMessage } from "../utils/apiError";
-import { formatClock, formatDate } from "../utils/format";
+import { formatClock, formatDay } from "../utils/format";
 
 function slotRange(item) {
   return `${formatClock(item.start_time)} – ${formatClock(item.end_time)}`;
 }
 
 export default function PortalBooking() {
-  const { activeStudentId, activeStudent } = usePortalAuth();
+  const { activeStudentId } = usePortalAuth();
   const enabled = Boolean(activeStudentId);
 
   const loadSlots = useCallback(() => getPortalBookingSlots(activeStudentId), [activeStudentId]);
@@ -74,140 +76,109 @@ export default function PortalBooking() {
   };
 
   return (
-    <>
-      <PortalPageHeader title="Konsultatsiya" subtitle={activeStudent?.full_name} />
+    <PageShell>
+      <PageTitle title="Uchrashuv" />
 
-      {/* My bookings */}
-      <Card padding="p-4">
-        <div className="flex flex-col gap-3">
-          <SectionHeader title="Mening bandlovlarim" count={myBookings.length} />
-          {bookings.loading ? (
-            <>
-              {Array.from({ length: 2 }, (_, index) => (
-                <Skeleton key={index} className="h-14 rounded-card" />
-              ))}
-            </>
-          ) : bookings.error ? (
-            <PortalErrorState onRetry={bookings.reload} />
-          ) : myBookings.length === 0 ? (
-            <EmptyState size="sm" icon={CalendarClock} title="Bandlov yo'q" />
-          ) : (
-            <div>
-              {myBookings.map((booking) => {
-                const status = BOOKING_STATUS[booking.status] ?? BOOKING_STATUS.pending;
-                const canCancel = booking.status !== "cancelled";
-                return (
-                  <div
-                    key={booking.id}
-                    className="flex items-center gap-3 border-b border-line py-3 last:border-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-fg">
-                        {formatDate(booking.date)}
-                      </p>
-                      <p className="mt-0.5 text-xs text-fg-muted">{slotRange(booking)}</p>
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        {(bookings.loading || bookings.error || myBookings.length > 0) && (
+          <Card>
+            <SectionHeader title="Band qilingan" />
+            {bookings.loading ? (
+              <Skeleton className="mt-3 h-14" />
+            ) : bookings.error ? (
+              <PortalErrorState onRetry={bookings.reload} />
+            ) : (
+              <div className="mt-1">
+                {myBookings.map((booking) => {
+                  const status = BOOKING_STATUS[booking.status] ?? BOOKING_STATUS.pending;
+                  return (
+                    <div key={booking.id} className="border-t border-line py-3 first:border-t-0 last:pb-0">
+                      <div className="flex items-center gap-3">
+                        <span className="min-w-0 flex-1">
+                          <b className="block text-[16px] font-medium text-ink">{formatDay(booking.date)}</b>
+                          <span className="block text-[14px] text-ink-faint tnum">{slotRange(booking)}</span>
+                        </span>
+                        <Pill tone={status.tone}>{status.label}</Pill>
+                      </div>
                       {booking.note && (
-                        <p className="mt-0.5 truncate text-xs text-fg-faint">{booking.note}</p>
+                        <p className="mt-1 truncate text-[14px] text-ink-soft">{booking.note}</p>
                       )}
-                    </div>
-                    <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
-                      <Badge variant={status.variant}>{status.label}</Badge>
-                      {canCancel && (
+                      {booking.status !== "cancelled" && (
                         <button
                           type="button"
                           disabled={cancellingId === booking.id}
                           onClick={() => handleCancel(booking.id)}
-                          className="text-xs font-medium text-danger disabled:opacity-50"
+                          className="mt-1 h-8 text-[14px] font-semibold text-rose disabled:opacity-50"
                         >
                           Bekor qilish
                         </button>
                       )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </Card>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        )}
 
-      {/* Available slots */}
-      <Card padding="p-4">
-        <div className="flex flex-col gap-3">
-          <SectionHeader title="Bo'sh vaqtlar" count={availableSlots.length} />
+        <Card>
+          <SectionHeader title="Bo'sh vaqtlar" />
           {slots.loading ? (
-            <>
-              {Array.from({ length: 3 }, (_, index) => (
-                <Skeleton key={index} className="h-14 rounded-card" />
-              ))}
-            </>
+            <Skeleton className="mt-3 h-40" />
           ) : slots.error ? (
             <PortalErrorState onRetry={slots.reload} />
           ) : availableSlots.length === 0 ? (
-            <EmptyState
-              size="sm"
-              icon={CalendarClock}
-              title="Bo'sh vaqt yo'q"
-              description="O'qituvchi vaqt ochganda shu yerda ko'rinadi."
-            />
+            <EmptyState icon={CalendarClock} text="Hozircha bo'sh vaqt yo'q" />
           ) : (
-            <div>
+            <div className="mt-1">
               {availableSlots.map((slot) => (
-                <div
+                <Row
                   key={slot.id}
-                  className="flex items-center gap-3 border-b border-line py-3 last:border-0"
+                  icon={CalendarClock}
+                  tone="bg-brand-soft text-brand"
+                  note={formatDay(slot.date)}
+                  title={slotRange(slot)}
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-fg">{formatDate(slot.date)}</p>
-                    <p className="mt-0.5 text-xs text-fg-muted">{slotRange(slot)}</p>
-                  </div>
                   <Button size="sm" onClick={() => openBooking(slot)}>
                     Band qilish
                   </Button>
-                </div>
+                </Row>
               ))}
             </div>
           )}
-        </div>
-      </Card>
+        </Card>
+      </div>
 
-      <Modal
-        open={Boolean(selectedSlot)}
-        onClose={() => setSelectedSlot(null)}
-        title="Konsultatsiyani band qilish"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setSelectedSlot(null)} disabled={submitting}>
-              Bekor qilish
-            </Button>
-            <Button onClick={confirmBooking} disabled={submitting}>
-              Tasdiqlash
-            </Button>
-          </>
-        }
-      >
+      <Sheet open={Boolean(selectedSlot)} onClose={() => setSelectedSlot(null)}>
         {selectedSlot && (
-          <div className="flex flex-col gap-3">
-            <div className="rounded-card bg-accent-light/20 px-4 py-3">
-              <p className="text-sm font-medium text-fg">{formatDate(selectedSlot.date)}</p>
-              <p className="mt-0.5 text-sm text-fg-secondary">{slotRange(selectedSlot)}</p>
+          <>
+            <h2 className="font-display text-[21px] font-semibold text-ink">
+              {formatDay(selectedSlot.date)}, {slotRange(selectedSlot)}
+            </h2>
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              rows={3}
+              placeholder="Mavzu"
+              aria-label="Izoh (ixtiyoriy)"
+              className="mt-4 w-full resize-none rounded-2xl bg-surface-sunken px-4 py-3 text-[16px] text-ink outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-brand"
+            />
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => setSelectedSlot(null)}
+                disabled={submitting}
+              >
+                Bekor qilish
+              </Button>
+              <Button size="lg" onClick={confirmBooking} disabled={submitting}>
+                Tasdiqlash
+              </Button>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="booking-note" className="text-sm font-medium text-fg-secondary">
-                Izoh (ixtiyoriy)
-              </label>
-              <textarea
-                id="booking-note"
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                rows={3}
-                placeholder="Muhokama qilmoqchi bo'lgan mavzu..."
-                className="resize-none rounded-btn border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
-              />
-            </div>
-          </div>
+          </>
         )}
-      </Modal>
-    </>
+      </Sheet>
+    </PageShell>
   );
 }

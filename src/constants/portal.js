@@ -59,11 +59,11 @@ export const PORTAL_QUICK_LINKS = [
   { to: "/behaviour", label: "Xulq-atvor", icon: Smile },
 ];
 
-// Parent-facing booking status: label + Badge variant.
+// Parent-facing booking status: label + Pill tone.
 export const BOOKING_STATUS = {
-  pending: { label: "Kutilmoqda", variant: "warning" },
-  confirmed: { label: "Tasdiqlandi", variant: "success" },
-  cancelled: { label: "Bekor qilindi", variant: "danger" },
+  pending: { label: "Kutilmoqda", tone: "amber" },
+  confirmed: { label: "Tasdiqlandi", tone: "teal" },
+  cancelled: { label: "Bekor qilindi", tone: "rose" },
 };
 
 // Turnstile direction: label + tone for the timeline icon.

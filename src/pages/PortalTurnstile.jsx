@@ -1,40 +1,36 @@
 import { useCallback, useMemo } from "react";
 import { DoorOpen, LogIn, LogOut } from "lucide-react";
+import PageShell from "../components/layout/PageShell";
+import PageTitle from "../components/ui/PageTitle";
 import Card from "../components/ui/Card";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
 import PortalErrorState from "../components/portal/PortalErrorState";
-import PortalPageHeader from "../components/portal/PortalPageHeader";
-import SectionHeader from "../components/portal/SectionHeader";
 import { getPortalTurnstile } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
-import { TURNSTILE_DIRECTION } from "../constants/portal";
-import { formatDate, formatTime } from "../utils/format";
+import { formatClock, formatDay } from "../utils/format";
 import { cn } from "../utils/cn";
+import { isoDayOf } from "../utils/portalSchedule";
 
-const TONE_STYLES = {
-  success: "bg-success-bg text-success",
-  danger: "bg-danger-bg text-danger",
-};
-
-// Group events (already time-desc from the server) under a per-day header.
+// Group events (already time-desc from the server) into one row per day.
 function groupByDate(events) {
   const groups = [];
   let current = null;
   events.forEach((event) => {
-    const key = String(event.event_time).slice(0, 10);
+    const key = isoDayOf(event.event_time);
     if (!current || current.key !== key) {
       current = { key, date: event.event_time, events: [] };
       groups.push(current);
     }
-    current.events.push(event);
+    // Within a day the visit reads left to right, so oldest first.
+    current.events.unshift(event);
   });
   return groups;
 }
 
 export default function PortalTurnstile() {
-  const { activeStudentId, activeStudent } = usePortalAuth();
+  const { activeStudentId } = usePortalAuth();
 
   const enabled = Boolean(activeStudentId);
   const loadEvents = useCallback(() => getPortalTurnstile(activeStudentId), [activeStudentId]);
@@ -43,65 +39,50 @@ export default function PortalTurnstile() {
   const groups = useMemo(() => groupByDate(turnstile.data ?? []), [turnstile.data]);
 
   return (
-    <>
-      <PortalPageHeader title="Kirish-chiqish" subtitle={activeStudent?.full_name} />
+    <PageShell>
+      <PageTitle title="Kirdi-chiqdi" />
 
-      {turnstile.loading ? (
-        <Card padding="p-4">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="mt-2 h-12" />
-          ))}
-        </Card>
-      ) : turnstile.error ? (
-        <PortalErrorState onRetry={turnstile.reload} />
-      ) : groups.length === 0 ? (
-        <EmptyState
-          size="md"
-          icon={DoorOpen}
-          title="Yozuvlar yo'q"
-          description="Turniketdan kirish-chiqish qayd etilmagan."
-        />
-      ) : (
-        groups.map((group) => (
-          <Card key={group.key} padding="p-4">
-            <div className="flex flex-col gap-3">
-              <SectionHeader title={formatDate(group.date)} count={group.events.length} />
-              <div>
-                {group.events.map((event) => {
-                  const meta = TURNSTILE_DIRECTION[event.direction] ?? TURNSTILE_DIRECTION.in;
-                  const Icon = event.direction === "out" ? LogOut : LogIn;
-                  return (
-                    <div
-                      key={event.id}
-                      className="flex items-center gap-3 border-b border-line py-3 last:border-0"
-                    >
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        {turnstile.loading ? (
+          <Skeleton className="h-64 rounded-card" />
+        ) : turnstile.error ? (
+          <PortalErrorState onRetry={turnstile.reload} />
+        ) : groups.length === 0 ? (
+          <Card>
+            <EmptyState icon={DoorOpen} text="Hali yozuv yo'q" />
+          </Card>
+        ) : (
+          <Card>
+            {groups.map((group) => (
+              <div
+                key={group.key}
+                className="flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0"
+              >
+                <b className="flex-none text-[15px] font-medium text-ink">{formatDay(group.date)}</b>
+                <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-1.5">
+                  {group.events.map((event) => {
+                    const out = event.direction === "out";
+                    const Icon = out ? LogOut : LogIn;
+                    return (
                       <span
+                        key={event.id}
+                        aria-label={`${out ? "Chiqdi" : "Kirdi"} ${formatClock(event.event_time)}`}
                         className={cn(
-                          "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full",
-                          TONE_STYLES[meta.tone],
+                          "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-display text-[15px] font-semibold",
+                          out ? "bg-surface-sunken text-ink-soft" : "bg-tint-mint text-teal",
                         )}
                       >
-                        <Icon size={16} />
+                        <Icon size={15} strokeWidth={2.2} />
+                        {formatClock(event.event_time)}
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-fg">{meta.label}</p>
-                        {event.device_name && (
-                          <p className="mt-0.5 truncate text-xs text-fg-muted">
-                            {event.device_name}
-                          </p>
-                        )}
-                      </div>
-                      <span className="flex-shrink-0 text-sm font-semibold tabular-nums text-fg">
-                        {formatTime(event.event_time)}
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </span>
               </div>
-            </div>
+            ))}
           </Card>
-        ))
-      )}
-    </>
+        )}
+      </div>
+    </PageShell>
   );
 }

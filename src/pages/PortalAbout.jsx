@@ -1,48 +1,35 @@
-import { Building2, Send } from "lucide-react";
+import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 import PageShell from "../components/layout/PageShell";
 import PageTitle from "../components/ui/PageTitle";
-import Card from "../components/ui/Card";
+import schoolImage from "../assets/3d/markaz.webp";
 import { usePortalAuth } from "../context/PortalAuthContext";
 
 // What the centre has told the app about itself. Address, phone and hours are
-// not on the API yet, so this only claims what is real — the name — and says
-// plainly where to go for anything else, rather than inventing contact details.
+// not on the API yet, so this only claims what is real — the name — and points
+// to the one place a question can be asked.
 export default function PortalAbout() {
   const { activeStudent } = usePortalAuth();
 
   return (
     <PageShell>
-      <PageTitle title="Markaz haqida" />
+      <PageTitle title="Markaz" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
-        <Card className="flex items-center gap-3">
-          <span className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] bg-carrot/[.16] text-carrot-bright">
-            <Building2 size={19} strokeWidth={2.1} />
-          </span>
-          <span className="min-w-0">
-            <b className="block truncate text-[13px] font-bold text-ink">
-              {activeStudent?.tenant_name || "O'quv markazi"}
-            </b>
-            <span className="mt-0.5 block text-[9.5px] font-semibold text-ink-faint">
-              {activeStudent?.full_name} shu markazda o'qiydi
-            </span>
-          </span>
-        </Card>
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        <section className="flex flex-col items-center rounded-[26px] bg-tint-sky px-5 pb-6 pt-5 text-center">
+          <img src={schoolImage} alt="" className="h-28 w-28 object-contain" />
+          <b className="mt-3 font-display text-[22px] font-semibold leading-tight text-ink">
+            {activeStudent?.tenant_name || "O'quv markazi"}
+          </b>
+        </section>
 
-        <Card className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-btn bg-sky/[.15] text-sky">
-            <Send size={14} strokeWidth={2.1} />
-          </span>
-          <span className="min-w-0">
-            <b className="block text-[11px] font-bold text-ink">
-              Manzil, telefon va ish vaqti hali qo'shilmagan
-            </b>
-            <span className="mt-1 block text-[9.5px] font-semibold leading-relaxed text-ink-faint">
-              Savol bo'lsa, Chatlar bo'limidan ustozga yozing — u sizni to'g'ri
-              odamga yo'naltiradi.
-            </span>
-          </span>
-        </Card>
+        <Link
+          to="/chat"
+          className="flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-brand text-[16px] font-semibold text-white shadow-brand"
+        >
+          <MessageCircle size={20} strokeWidth={2.2} />
+          Ustozga yozish
+        </Link>
       </div>
     </PageShell>
   );

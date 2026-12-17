@@ -1,33 +1,42 @@
 import { useCallback, useMemo } from "react";
 import { Smile } from "lucide-react";
+import PageShell from "../components/layout/PageShell";
+import PageTitle from "../components/ui/PageTitle";
 import Card from "../components/ui/Card";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
 import PortalErrorState from "../components/portal/PortalErrorState";
-import PortalPageHeader from "../components/portal/PortalPageHeader";
-import SectionHeader from "../components/portal/SectionHeader";
 import { getPortalBehaviour } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
-import { formatDate } from "../utils/format";
+import { formatDay } from "../utils/format";
 import { cn } from "../utils/cn";
 
-// A signed integer as a display string: +5, -3, 0.
+// A signed integer as a display string: +5, −3, 0.
 function signed(value) {
   const number = Number(value ?? 0);
-  return number > 0 ? `+${number}` : String(number);
+  return number > 0 ? `+${number}` : String(number).replace("-", "−");
 }
 
 // Positive points read green, negative read red, zero stays neutral.
-function toneClass(value, kind) {
+function tintOf(value) {
   const number = Number(value ?? 0);
-  if (number > 0) return kind === "chip" ? "bg-success-bg text-success" : "text-success";
-  if (number < 0) return kind === "chip" ? "bg-danger-bg text-danger" : "text-danger";
-  return kind === "chip" ? "bg-surface-sunken text-fg-muted" : "text-fg";
+  if (number > 0) return "bg-tint-mint text-teal";
+  if (number < 0) return "bg-tint-rose text-rose";
+  return "bg-surface-sunken text-ink-soft";
+}
+
+function Total({ label, value }) {
+  return (
+    <section className={cn("rounded-card p-4", tintOf(value))}>
+      <span className="text-[14px] font-medium">{label}</span>
+      <b className="mt-2.5 block font-display text-[28px] font-semibold leading-none">{signed(value)}</b>
+    </section>
+  );
 }
 
 export default function PortalBehaviour() {
-  const { activeStudentId, activeStudent } = usePortalAuth();
+  const { activeStudentId } = usePortalAuth();
 
   const enabled = Boolean(activeStudentId);
   const loadBehaviour = useCallback(() => getPortalBehaviour(activeStudentId), [activeStudentId]);
@@ -58,79 +67,59 @@ export default function PortalBehaviour() {
   }, [items, currentMonthPrefix]);
 
   return (
-    <>
-      <PortalPageHeader title="Xulq-atvor" subtitle={activeStudent?.full_name} />
+    <PageShell>
+      <PageTitle title="Axloq" />
 
-      {behaviour.loading ? (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-[76px] rounded-card" />
-            <Skeleton className="h-[76px] rounded-card" />
-          </div>
-          {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-20 rounded-card" />
-          ))}
-        </>
-      ) : behaviour.error ? (
-        <PortalErrorState onRetry={behaviour.reload} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          size="md"
-          icon={Smile}
-          title="Xulq-atvor bahosi yo'q"
-          description="O'qituvchi ball qo'ygach shu yerda ko'rinadi."
-        />
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <Card padding="p-4">
-              <p
-                className={cn(
-                  "text-lg font-semibold tabular-nums",
-                  toneClass(totals.thisMonth),
-                )}
-              >
-                {signed(totals.thisMonth)}
-              </p>
-              <p className="mt-1 text-xs text-fg-muted">Bu oy</p>
-            </Card>
-            <Card padding="p-4">
-              <p className={cn("text-lg font-semibold tabular-nums", toneClass(totals.overall))}>
-                {signed(totals.overall)}
-              </p>
-              <p className="mt-1 text-xs text-fg-muted">Jami</p>
-            </Card>
-          </div>
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        {behaviour.loading ? (
+          <>
+            <Skeleton className="h-24 rounded-card" />
+            <Skeleton className="h-64 rounded-card" />
+          </>
+        ) : behaviour.error ? (
+          <PortalErrorState onRetry={behaviour.reload} />
+        ) : items.length === 0 ? (
+          <Card>
+            <EmptyState icon={Smile} text="Hammasi joyida" />
+          </Card>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Total label="Bu oy" value={totals.thisMonth} />
+              <Total label="Jami" value={totals.overall} />
+            </div>
 
-          <SectionHeader title="Barcha baholar" count={items.length} />
-          {items.map((entry) => (
-            <Card key={entry.id} padding="p-4">
-              <div className="flex items-start gap-3">
-                <span
-                  className={cn(
-                    "flex h-10 min-w-[2.75rem] flex-shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold tabular-nums",
-                    toneClass(entry.points, "chip"),
-                  )}
+            <Card>
+              {items.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-start gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0"
                 >
-                  {signed(entry.points)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-fg">{entry.group_name}</p>
-                  <p className="mt-0.5 truncate text-xs text-fg-muted">
-                    {entry.teacher_name ? `${entry.teacher_name} · ` : ""}
-                    {formatDate(entry.date)}
-                  </p>
-                  {entry.note && (
-                    <p className="mt-1.5 whitespace-pre-line text-sm text-fg-secondary">
-                      {entry.note}
-                    </p>
-                  )}
+                  <span
+                    className={cn(
+                      "grid h-11 min-w-11 flex-none place-items-center rounded-xl px-2 font-display text-[17px] font-semibold",
+                      tintOf(entry.points),
+                    )}
+                  >
+                    {signed(entry.points)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <b className="truncate text-[15px] font-medium text-ink">{entry.group_name}</b>
+                      <span className="flex-none text-[13px] text-ink-faint">{formatDay(entry.date)}</span>
+                    </span>
+                    {entry.note && (
+                      <span className="mt-0.5 block whitespace-pre-line text-[14px] leading-snug text-ink-soft">
+                        {entry.note}
+                      </span>
+                    )}
+                  </span>
                 </div>
-              </div>
+              ))}
             </Card>
-          ))}
-        </>
-      )}
-    </>
+          </>
+        )}
+      </div>
+    </PageShell>
   );
 }
