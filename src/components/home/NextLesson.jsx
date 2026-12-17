@@ -1,25 +1,16 @@
-// The one card that is about the future, so it carries the brand colour and
-// its own bloom — everything above it is a record of what already happened.
+// The one card that is about the future, so it alone is solid blue.
 export default function NextLesson({ lesson }) {
   if (!lesson) return null;
 
   return (
-    <div className="relative overflow-hidden rounded-card border border-carrot/[.28] bg-[linear-gradient(140deg,rgba(210,113,47,.24),rgba(210,113,47,.06))] p-[13px]">
-      <span
-        aria-hidden="true"
-        className="absolute -right-10 -top-12 h-[130px] w-[130px] rounded-full bg-[radial-gradient(circle,rgba(236,138,69,.4),transparent_70%)]"
-      />
-      <div className="relative flex items-center gap-[11px]">
-        <span className="font-display text-[22px] font-bold leading-none tracking-tight text-carrot-bright tnum">
-          {lesson.countdown}
-        </span>
-        <span className="min-w-0">
-          <b className="block truncate text-[11px] font-bold text-ink">{lesson.title}</b>
-          <span className="mt-0.5 block truncate text-[9px] font-semibold text-ink-faint">
-            {lesson.detail}
-          </span>
-        </span>
-      </div>
-    </div>
+    <section className="flex items-center gap-4 rounded-card bg-brand-grad px-[18px] py-4 text-white shadow-brand">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] text-white/80">Keyingi dars</span>
+        <b className="mt-0.5 block truncate font-display text-[19px] font-semibold">{lesson.title}</b>
+      </span>
+      <span className="flex-none rounded-btn bg-white px-3.5 py-2 font-display text-[17px] font-semibold text-brand tnum">
+        {lesson.countdown}
+      </span>
+    </section>
   );
 }

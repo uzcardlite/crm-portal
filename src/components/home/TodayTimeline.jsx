@@ -1,61 +1,48 @@
+import { BookOpen, Clock, LogIn, LogOut, Star } from "lucide-react";
 import Card from "../ui/Card";
 import EmptyState from "../ui/EmptyState";
 import SectionHeader from "../ui/SectionHeader";
-import { Clock } from "lucide-react";
 import { cn } from "../../utils/cn";
 
 // The child's day as it happens: through the gate, into the lesson, a reaction
-// from the teacher, back out. This is the block that makes a parent feel they
-// are watching rather than reading a report.
-const NODE = {
-  gate_in: "bg-teal shadow-[0_0_8px_-1px_rgba(52,201,163,.8)]",
-  lesson: "bg-carrot-bright shadow-glow-sm",
-  reaction: "bg-amber shadow-[0_0_8px_-1px_rgba(232,176,75,.8)]",
-  gate_out: "bg-surface border-2 border-ink-faint",
+// from the teacher, back out.
+const KIND = {
+  gate_in: { icon: LogIn, className: "bg-tint-mint text-teal" },
+  lesson: { icon: BookOpen, className: "bg-brand-soft text-brand" },
+  reaction: { icon: Star, className: "bg-tint-butter text-amber" },
+  gate_out: { icon: LogOut, className: "bg-surface-sunken text-ink-soft" },
 };
 
-export default function TodayTimeline({ events = [], inCentre }) {
+export default function TodayTimeline({ events = [] }) {
   return (
     <Card>
-      <SectionHeader
-        title="Bugungi kun"
-        aside={
-          inCentre ? (
-            <>
-              <i className="h-1.5 w-1.5 rounded-full bg-teal shadow-[0_0_8px_1px_rgba(52,201,163,.9)]" />
-              Markazda
-            </>
-          ) : null
-        }
-      />
+      <SectionHeader title="Bugun" />
 
       {events.length === 0 ? (
-        <EmptyState icon={Clock} text="Bugun hali hech narsa qayd etilmagan" />
+        <EmptyState icon={Clock} text="Hali hech narsa yo'q" />
       ) : (
-        <div className="mt-3 flex flex-col">
-          {events.map((event, index) => (
-            <div key={`${event.time}-${index}`} className="flex gap-3">
-              <span className="flex w-4 flex-none flex-col items-center">
-                <span className={cn("mt-[3px] h-[10px] w-[10px] flex-none rounded-full", NODE[event.kind])} />
-                {index < events.length - 1 && (
-                  <span className="my-0.5 min-h-[15px] w-0.5 flex-1 bg-white/[.09]" />
-                )}
-              </span>
-
-              <span className={cn("min-w-0 flex-1", index < events.length - 1 ? "pb-3" : "")}>
-                <b className="block text-[11.5px] font-bold text-ink">{event.title}</b>
-                {event.detail && (
-                  <span className="mt-0.5 block text-[10px] font-semibold text-ink-faint">
-                    {event.detail}
-                  </span>
-                )}
-              </span>
-
-              <span className="flex-none text-[10.5px] font-extrabold text-ink-soft tnum">
-                {event.time}
-              </span>
-            </div>
-          ))}
+        <div className="mt-2 flex flex-col">
+          {events.map((event, index) => {
+            const { icon: Icon, className } = KIND[event.kind] ?? KIND.lesson;
+            return (
+              <div key={`${event.time}-${index}`} className="flex items-center gap-3 py-2">
+                <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-xl", className)}>
+                  <Icon size={18} strokeWidth={2.2} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-[15px] font-medium text-ink">{event.title}</b>
+                  {/* The gate's own name says nothing a parent needs; a
+                      teacher's comment does. */}
+                  {event.kind === "reaction" && event.detail && (
+                    <span className="block truncate text-[13px] text-ink-faint">{event.detail}</span>
+                  )}
+                </span>
+                <span className="flex-none font-display text-[15px] font-semibold text-ink tnum">
+                  {event.time}
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
     </Card>

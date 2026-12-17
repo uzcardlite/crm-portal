@@ -2,8 +2,8 @@ import { useState } from "react";
 import PageShell from "../components/layout/PageShell";
 import Hero from "../components/home/Hero";
 import ReactionAlert from "../components/home/ReactionAlert";
-import StatRings from "../components/home/StatRings";
-import AttendanceThread from "../components/home/AttendanceThread";
+import StatCards from "../components/home/StatCards";
+import WeekStrip from "../components/home/WeekStrip";
 import TodayTimeline from "../components/home/TodayTimeline";
 import TeacherNote from "../components/home/TeacherNote";
 import Friends from "../components/home/Friends";
@@ -23,30 +23,27 @@ export default function PortalHome() {
     <PageShell>
       <ReactionAlert reaction={home.alertReaction} onDone={home.dismissAlert} />
 
-      <Hero
-        student={home.student}
-        stars={home.stars}
-        rank={home.rank}
-        payment={home.payment}
-        monthReactions={home.monthReactions}
-        loading={home.loading}
-      />
-
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-[18px]">
-        <StatRings
-          mastery={home.mastery}
-          behaviour={home.behaviour}
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        <Hero
+          student={home.student}
+          stars={home.stars}
+          rank={home.rank}
+          inCentre={home.inCentre}
+          monthReactions={home.monthReactions}
           loading={home.loading}
         />
 
-        <AttendanceThread
-          days={home.attendance.days}
-          present={home.attendance.present}
-          total={home.attendance.total}
-          streak={home.attendance.streak}
+        <StatCards
+          attendance={home.attendance}
+          mastery={home.mastery}
+          behaviour={home.behaviour}
+          payment={home.payment}
+          loading={home.loading}
         />
 
-        <TodayTimeline events={home.timeline} inCentre={home.inCentre} />
+        <WeekStrip days={home.attendance.days} />
+
+        <TodayTimeline events={home.timeline} />
 
         <TeacherNote note={home.teacherNote} />
 

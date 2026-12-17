@@ -27,24 +27,24 @@ export default function ReactionAlert({ reaction, onDone }) {
     <div
       role="status"
       className={cn(
-        "fixed inset-x-0 top-[52px] z-50 mx-auto w-full max-w-lg px-4 transition-all duration-[250ms] ease-in",
+        "fixed inset-x-0 top-3 z-50 mx-auto w-full max-w-lg px-4 transition-all duration-[250ms] ease-in",
         leaving ? "-translate-y-3 opacity-0" : "animate-drop-in",
       )}
     >
       <button
         type="button"
         onClick={() => setLeaving(true)}
-        className="flex w-full items-start gap-[10px] rounded-card border border-line bg-surface-2 px-[13px] py-[11px] text-left shadow-tabbar"
+        className="flex w-full items-center gap-3 rounded-card bg-surface p-3.5 text-left shadow-float"
       >
-        <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-[linear-gradient(150deg,#4CE0B4,#22B98C)] text-[16px] shadow-glow-teal">
+        <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-tint-butter text-[20px]">
           {reaction.emoji}
         </span>
-        <span className="min-w-0 flex-1 pt-0.5">
-          <b className="block text-[11.5px] font-bold leading-snug text-ink">
-            {reaction.teacher_name ? `${reaction.teacher_name} reaksiya bosdi` : "Ustoz reaksiya bosdi"}
+        <span className="min-w-0 flex-1">
+          <b className="block truncate font-display text-[16px] font-semibold text-ink">
+            {reaction.teacher_name || "Ustoz"}
           </b>
           {reaction.note && (
-            <span className="mt-0.5 block line-clamp-2 text-[10px] font-semibold leading-relaxed text-ink-faint">
+            <span className="line-clamp-2 text-[14px] leading-snug text-ink-soft">
               {reaction.note}
             </span>
           )}

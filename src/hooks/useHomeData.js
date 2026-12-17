@@ -13,7 +13,7 @@ import {
 } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "./usePortalResource";
-import { formatClock, formatMoney, formatRelativeDate, formatTime, MONTH_NAMES } from "../utils/format";
+import { formatRelativeDate, formatTime, MONTH_NAMES } from "../utils/format";
 
 // Everything the home screen shows, assembled from the endpoints that exist.
 
@@ -101,7 +101,8 @@ export function useHomeData() {
         const upcoming = lesson.date > todayIso;
         return {
           date: `${lesson.group_id}-${lesson.date}`,
-          day: date.getDate(),
+          weekday: date.getDay(),
+          today: lesson.date === todayIso,
           label: `${date.getDate()}-${MONTH_NAMES[date.getMonth()]}`,
           status: upcoming && !lesson.status ? "upcoming" : lesson.status || "upcoming",
         };
@@ -140,17 +141,10 @@ export function useHomeData() {
     // have scored marks — otherwise "+N%" would be comparing against nothing.
     const thisMonth = averagePercent(gradeRows.filter((row) => String(row.date).slice(0, 7) === thisMonthKey));
     const lastMonth = averagePercent(gradeRows.filter((row) => String(row.date).slice(0, 7) === lastMonthKey));
-    let note = null;
-    let tone = null;
-    if (thisMonth !== null && lastMonth !== null) {
-      const delta = Math.round(thisMonth - lastMonth);
-      if (delta !== 0) {
-        tone = delta > 0 ? "up" : "down";
-        note = `${delta > 0 ? "↑" : "↓"} o'tgan oydan ${delta > 0 ? "+" : ""}${delta}%`;
-      }
-    }
+    const delta =
+      thisMonth !== null && lastMonth !== null ? Math.round(thisMonth - lastMonth) : null;
 
-    return { percent: Math.round(percent), note, tone };
+    return { percent: Math.round(percent), delta };
   }, [grades.data, thisMonthKey, lastMonthKey]);
 
   // --- behaviour and the teacher's latest note ------------------------------
@@ -160,16 +154,11 @@ export function useHomeData() {
     // "no data" — behaviourScore([]) already resolves that to a full 5.0.
     const score = behaviourScore(behaviourRows);
     // What the score would still be without this month's deductions — the
-    // difference is exactly what "bu oy −0.3" is telling the parent.
+    // difference is this month's change.
     const before = behaviourScore(
       behaviourRows.filter((row) => String(row.date).slice(0, 7) !== thisMonthKey),
     );
-    const delta = Math.round((score - before) * 10) / 10;
-    return {
-      score,
-      note: delta !== 0 ? `bu oy ${delta > 0 ? "+" : ""}${delta.toFixed(1)}` : null,
-      tone: delta > 0 ? "up" : delta < 0 ? "down" : null,
-    };
+    return { score, delta: Math.round((score - before) * 10) / 10 };
   }, [behaviourRows, thisMonthKey]);
   const latestNote = useMemo(() => {
     const withNote = behaviourRows.filter((row) => row.note);
@@ -318,12 +307,14 @@ export function useHomeData() {
     lastGate.direction === "in" &&
     String(lastGate.event_time).slice(0, 10) === todayIso;
 
-  // --- payment chip --------------------------------------------------------
+  // --- payment card --------------------------------------------------------
   const debt = payments.data?.debt;
   const payment = debt
-    ? debt.has_debt
-      ? { paid: false, label: `Qarz: ${formatMoney(debt.amount)}` }
-      : { paid: true, label: `${MONTH_NAMES[today.getMonth()]} to'landi` }
+    ? {
+        paid: !debt.has_debt,
+        amount: debt.amount,
+        month: MONTH_NAMES[today.getMonth()],
+      }
     : null;
 
   // --- friends (teacher-assigned, with the same numbers their own home
@@ -345,22 +336,6 @@ export function useHomeData() {
     [friends.data],
   );
 
-  // --- group ranking ---------------------------------------------------------
-  const rankingGroups = useMemo(
-    () =>
-      (ranking.data ?? []).map((group) => {
-        const better = group.top.find((row) => row.position === group.me.position - 1);
-        let footnote = `${group.total_students} o'quvchidan ${group.me.position}-o'rin`;
-        if (better) {
-          footnote += ` · ${better.position}-o'ringacha ${better.score - group.me.score}% qoldi`;
-        } else if (group.me.position === 1) {
-          footnote += " · guruhda birinchi!";
-        }
-        return { ...group, footnote };
-      }),
-    [ranking.data],
-  );
-
   const loading =
     attendance.loading || grades.loading || behaviour.loading || payments.loading;
 
@@ -370,7 +345,7 @@ export function useHomeData() {
     stars: stars.data?.total ?? 0,
     rank: stars.data?.rank ?? null,
     friends: friendList,
-    ranking: rankingGroups,
+    ranking: ranking.data ?? [],
     payment,
     mastery,
     behaviour: behaviour5,
