@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CalendarX } from "lucide-react";
 import PageShell from "../components/layout/PageShell";
 import PageTitle from "../components/ui/PageTitle";
@@ -10,9 +10,9 @@ import { getPortalSchedule } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
 import { cn } from "../utils/cn";
+import { dayKeyFromDate } from "../utils/portalSchedule";
 
-// The week as seven rows, not seven columns: a phone reads down, and a day with
-// no lesson is worth one quiet line rather than an empty column.
+// The week as a strip of seven days and, under it, the chosen day's lessons.
 const DAYS = [
   { key: "mon", label: "Dushanba", short: "Du" },
   { key: "tue", label: "Seshanba", short: "Se" },
@@ -23,15 +23,25 @@ const DAYS = [
   { key: "sun", label: "Yakshanba", short: "Ya" },
 ];
 
-// Monday-first index of today, so the current day can be marked.
-function todayKey() {
-  return DAYS[(new Date().getDay() + 6) % 7].key;
+const TINTS = ["bg-tint-sky", "bg-tint-lilac", "bg-tint-mint", "bg-tint-butter"];
+
+// This week's dates, Monday first, to sit under the day names.
+function weekDates(now) {
+  const monday = now.getDate() - ((now.getDay() + 6) % 7);
+  return DAYS.map((_, index) =>
+    new Date(now.getFullYear(), now.getMonth(), monday + index).getDate(),
+  );
 }
 
 export default function PortalSchedule() {
   const { activeStudentId } = usePortalAuth();
   const load = useCallback(() => getPortalSchedule(activeStudentId), [activeStudentId]);
   const schedule = usePortalResource(load, Boolean(activeStudentId));
+
+  const now = useMemo(() => new Date(), []);
+  const today = dayKeyFromDate(now);
+  const dates = useMemo(() => weekDates(now), [now]);
+  const [selected, setSelected] = useState(today);
 
   const byDay = useMemo(() => {
     const map = Object.fromEntries(DAYS.map((day) => [day.key, []]));
@@ -63,102 +73,94 @@ export default function PortalSchedule() {
   }, [schedule.data]);
 
   const total = Object.values(byDay).reduce((sum, rows) => sum + rows.length, 0);
-  const today = todayKey();
-  const todayIndex = DAYS.findIndex((day) => day.key === today);
+  const rows = byDay[selected];
 
   return (
     <PageShell>
-      <PageTitle title="Dars jadvali" subtitle={total > 0 ? `Haftada ${total} dars` : null} />
+      <PageTitle title="Jadval" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         {schedule.loading ? (
-          [0, 1, 2].map((index) => <Skeleton key={index} className="h-20 rounded-card" />)
+          <>
+            <Skeleton className="h-[84px] rounded-card" />
+            <Skeleton className="h-40 rounded-card" />
+          </>
         ) : schedule.error ? (
-          <PortalErrorState size="md" title="Jadvalni yuklab bo'lmadi" onRetry={schedule.reload} />
+          <PortalErrorState title="Jadvalni yuklab bo'lmadi" onRetry={schedule.reload} />
         ) : total === 0 ? (
           <Card>
-            <EmptyState icon={CalendarX} text="Hali dars jadvali belgilanmagan" />
+            <EmptyState icon={CalendarX} text="Hali jadval yo'q" />
           </Card>
         ) : (
-          DAYS.map((day, index) => {
-            const rows = byDay[day.key];
-            // Where this day sits relative to today decides how it's dressed:
-            // done (muted), happening today (green), coming up next (amber),
-            // or further out (the plain default — nothing to say about it yet).
-            const relation =
-              index < todayIndex ? "past" : index === todayIndex ? "today" : index === todayIndex + 1 ? "tomorrow" : "future";
-
-            const cardStyle = {
-              past: "opacity-[.55]",
-              today: "border-teal/40 bg-teal/[.07] shadow-[0_0_22px_-12px_rgba(52,201,163,.6)]",
-              tomorrow: "border-carrot/[.32] shadow-[0_0_22px_-12px_rgba(236,138,69,.55)]",
-              future: "",
-            }[relation];
-
-            const labelStyle = {
-              past: "text-ink-faint",
-              today: "text-teal",
-              tomorrow: "text-carrot-bright",
-              future: "text-ink",
-            }[relation];
-
-            const asideText =
-              relation === "today"
-                ? "Bugun"
-                : relation === "tomorrow"
-                  ? "Ertaga"
-                  : rows.length > 0
-                    ? `${rows.length} dars`
-                    : "Dam olish";
-
-            return (
-              <Card key={day.key} className={cn(cardStyle)}>
-                <div className="flex items-baseline justify-between">
-                  <span className={cn("text-[11px] font-extrabold", labelStyle)}>{day.label}</span>
-                  <span
+          <>
+            <Card padding="p-2" className="flex gap-1">
+              {DAYS.map((day, index) => {
+                const active = day.key === selected;
+                return (
+                  <button
+                    key={day.key}
+                    type="button"
+                    onClick={() => setSelected(day.key)}
+                    aria-pressed={active}
+                    aria-label={`${day.label}, ${byDay[day.key].length} dars`}
                     className={cn(
-                      "text-[9px] font-bold uppercase tracking-[.06em]",
-                      relation === "today" || relation === "tomorrow" ? labelStyle : "text-ink-faint",
+                      "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl py-2 transition-colors",
+                      active ? "bg-brand text-white" : "text-ink",
                     )}
                   >
-                    {asideText}
-                  </span>
-                </div>
+                    <span className={cn("text-[12px]", active ? "text-white/85" : "text-ink-faint")}>
+                      {day.short}
+                    </span>
+                    <b
+                      className={cn(
+                        "font-display text-[18px] font-semibold leading-none",
+                        !active && day.key === today && "text-brand",
+                      )}
+                    >
+                      {dates[index]}
+                    </b>
+                    <i
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        byDay[day.key].length === 0 ? "bg-transparent" : active ? "bg-white" : "bg-brand-light",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </Card>
 
-                {rows.length === 0 ? (
-                  <p className="mt-2 text-[10px] font-semibold text-ink-faint">Dars yo'q</p>
-                ) : (
-                  <div className="mt-2">
-                    {rows.map((row) => (
-                      <div
-                        key={row.id}
-                        className="flex items-center gap-2.5 border-b border-line py-2 last:border-b-0"
-                      >
-                        <span className="w-[38px] flex-none">
-                          <b className="block font-display text-[13px] font-bold leading-none tracking-tight text-ink tnum">
-                            {row.time || "—"}
-                          </b>
-                          {row.duration && (
-                            <span className="mt-0.5 block text-[7.5px] font-bold text-ink-faint">
-                              {row.duration} daq
-                            </span>
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <b className="block truncate text-[10.5px] font-bold text-ink">
-                            {row.group_name}
-                          </b>
-                          <span className="mt-px block truncate text-[8.5px] font-semibold text-ink-faint">
-                            {[row.teacher_name, row.room_name].filter(Boolean).join(" · ")}
-                          </span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+            {rows.length === 0 ? (
+              <Card>
+                <EmptyState icon={CalendarX} text="Dam olish kuni" />
               </Card>
-            );
-          })
+            ) : (
+              rows.map((row, index) => (
+                <section
+                  key={row.id}
+                  className={cn("flex items-center gap-4 rounded-card p-4", TINTS[index % TINTS.length])}
+                >
+                  <span className="flex-none text-center">
+                    <b className="block font-display text-[24px] font-semibold leading-none text-ink">
+                      {row.time || "—"}
+                    </b>
+                    {row.duration && (
+                      <span className="mt-1.5 block text-[13px] text-ink-soft tnum">{row.duration} daq</span>
+                    )}
+                  </span>
+                  <span className="h-11 w-px flex-none bg-ink/10" />
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate font-display text-[18px] font-semibold text-ink">
+                      {row.group_name}
+                    </b>
+                    <span className="mt-0.5 block truncate text-[14px] text-ink-soft">
+                      {[row.teacher_name, row.room_name].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                </section>
+              ))
+            )}
+          </>
         )}
       </div>
     </PageShell>

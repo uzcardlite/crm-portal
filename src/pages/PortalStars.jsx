@@ -10,7 +10,7 @@ import PortalErrorState from "../components/portal/PortalErrorState";
 import { getPortalReactions, getPortalStars } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
-import { formatRelativeDate } from "../utils/format";
+import { formatDay } from "../utils/format";
 
 // The stars total is the sum of every reaction a teacher has given — this
 // screen is that same number, plus the list it is built from.
@@ -31,80 +31,71 @@ export default function PortalStars() {
     <PageShell>
       <PageTitle title="Yulduzchalar" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         {stars.error ? (
-          <PortalErrorState size="md" title="Yulduzchalarni yuklab bo'lmadi" onRetry={stars.reload} />
+          <PortalErrorState title="Yulduzchalarni yuklab bo'lmadi" onRetry={stars.reload} />
+        ) : loading ? (
+          <Skeleton className="h-[132px] rounded-[26px]" />
         ) : (
-          <div className="relative overflow-hidden rounded-card border border-line bg-surface p-[15px] text-center">
-            <span
-              aria-hidden="true"
-              className="absolute left-1/2 top-0 h-[130px] w-[130px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(236,138,69,.28),transparent_70%)]"
-            />
-            <span className="relative mx-auto grid h-14 w-14 place-items-center">
-              <Star size={30} className="fill-carrot-bright text-carrot-bright" />
+          <section className="flex items-center gap-4 rounded-[26px] bg-navy-grad p-5 text-white shadow-float">
+            <span className="grid h-[72px] w-[72px] flex-none place-items-center rounded-[22px] bg-white/[.1]">
+              <Star size={38} className="fill-[#F8C84E] text-[#F8C84E]" aria-hidden="true" />
             </span>
-            {loading ? (
-              <Skeleton className="relative mx-auto mt-2 h-7 w-16" />
-            ) : (
-              <b className="relative mt-2 block font-display text-[24px] font-bold tracking-tight text-ink tnum">
-                {total}
-              </b>
-            )}
-            <span className="relative mt-1 block text-[9.5px] font-bold uppercase tracking-[.07em] text-ink-faint">
-              yig'ilgan yulduzcha
+            <span className="min-w-0 flex-1">
+              <b className="block font-display text-[44px] font-semibold leading-none">{total}</b>
+              <span className="mt-1.5 block text-[14px] text-[#93B8F8]">yulduz</span>
             </span>
-            {!loading && stars.data?.rank && (
-              <span className="relative mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-[5px] text-[9.5px] font-bold text-ink-soft">
-                Guruhda <b className="text-ink">#{stars.data.rank}</b>
-                {stars.data.group_size ? ` / ${stars.data.group_size} o'quvchidan` : ""}
+            {stars.data?.rank && (
+              <span className="flex-none text-right">
+                <b className="block font-display text-[24px] font-semibold leading-none">
+                  {stars.data.rank}-o'rin
+                </b>
+                {stars.data.group_size && (
+                  <span className="mt-1.5 block text-[14px] text-[#93B8F8]">
+                    {stars.data.group_size} tadan
+                  </span>
+                )}
               </span>
             )}
-          </div>
+          </section>
         )}
 
         <Card>
-          <SectionHeader title="Qayerdan yig'ilgan" />
+          <SectionHeader title="Ustozlardan" />
 
           {reactions.error ? (
-            <PortalErrorState size="sm" title="Ro'yxatni yuklab bo'lmadi" onRetry={reactions.reload} />
+            <PortalErrorState title="Ro'yxatni yuklab bo'lmadi" onRetry={reactions.reload} />
           ) : loading ? (
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-3 flex flex-col gap-2">
               {[0, 1, 2].map((index) => (
                 <Skeleton key={index} className="h-12 w-full" />
               ))}
             </div>
           ) : rows.length === 0 ? (
-            <EmptyState
-              icon={Star}
-              text="Yulduzchalar hali yig'ilmagan"
-              description="Ustoz darsda ko'rsatgan yutuqlar uchun yulduzcha berganda, shu yerda ko'rinadi."
-            />
+            <EmptyState icon={Star} text="Hali yulduz yo'q" />
           ) : (
-            <div className="mt-1">
+            <div className="mt-1.5">
               {rows.map((row) => (
                 <div
                   key={row.id}
-                  className="flex items-center gap-2.5 border-b border-line py-[9px] last:border-b-0"
+                  className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0"
                 >
-                  <span className="grid h-9 w-9 flex-none place-items-center rounded-[12px] bg-carrot/15 text-[17px]">
+                  <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-tint-butter text-[20px]">
                     {row.emoji}
                   </span>
-
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[10.5px] font-bold text-ink">
-                      {row.note || `${row.teacher_name} reaksiya berdi`}
+                    <b className="block truncate text-[15px] font-medium text-ink">
+                      {row.note || row.teacher_name}
                     </b>
-                    <span className="mt-0.5 block truncate text-[8.5px] font-semibold text-ink-faint">
-                      {[row.teacher_name, row.group_name].filter(Boolean).join(" · ")}
+                    <span className="block truncate text-[13px] text-ink-faint">
+                      {[row.note ? row.teacher_name : row.group_name, formatDay(row.created_at)]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
-
-                  <span className="flex-none text-right">
-                    <b className="block text-[11px] font-extrabold text-carrot-bright">+{row.points}</b>
-                    <span className="mt-0.5 block text-[8px] font-bold text-ink-faint">
-                      {formatRelativeDate(row.created_at)}
-                    </span>
-                  </span>
+                  <b className="flex-none font-display text-[17px] font-semibold text-amber">
+                    +{row.points}
+                  </b>
                 </div>
               ))}
             </div>
