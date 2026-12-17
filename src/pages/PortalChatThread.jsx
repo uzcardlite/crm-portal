@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle, Send } from "lucide-react";
 import PageShell from "../components/layout/PageShell";
 import Avatar from "../components/ui/Avatar";
 import Skeleton from "../components/ui/Skeleton";
 import EmptyState from "../components/ui/EmptyState";
 import PortalErrorState from "../components/portal/PortalErrorState";
-import { MessageCircle } from "lucide-react";
 import { toast } from "../components/ui/Toast";
 import {
   createPortalAbsenceNotice,
@@ -21,20 +20,12 @@ import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
 import { getErrorMessage } from "../utils/apiError";
 import { cn } from "../utils/cn";
-import { formatClock, formatDate } from "../utils/format";
+import { formatClock, formatDay } from "../utils/format";
+import { isoDayOf } from "../utils/portalSchedule";
 
 // One conversation. Replies a parent sends most often sit above the field, so
 // "bugun kelolmaydi" is one tap rather than a sentence typed at a bus stop.
 const QUICK = ["Rahmat!", "Bugun kelolmaydi", "Savol bor"];
-
-function dayLabel(value) {
-  const date = String(value).slice(0, 10);
-  const todayIso = new Date().toISOString().slice(0, 10);
-  if (date === todayIso) return "Bugun";
-  const days = Math.round((new Date(todayIso) - new Date(date)) / 86400000);
-  if (days === 1) return "Kecha";
-  return formatDate(value);
-}
 
 export default function PortalChatThread() {
   const { threadId } = useParams();
@@ -108,83 +99,81 @@ export default function PortalChatThread() {
   const rows = messages.data ?? [];
 
   return (
-    <PageShell glow={false}>
-      <div className="flex items-center gap-2.5 border-b border-line px-3.5 pb-[11px] pt-2.5">
+    <PageShell>
+      <div className="flex items-center gap-3 px-4 pb-3 pt-4">
         <Link
           to="/chat"
           aria-label="Orqaga"
-          className="grid h-7 w-7 flex-none place-items-center rounded-[9px] border border-line bg-surface text-ink-soft"
+          className="grid h-11 w-11 flex-none place-items-center rounded-btn bg-surface text-ink shadow-card"
         >
-          <ChevronLeft size={12} strokeWidth={2.6} />
+          <ChevronLeft size={20} strokeWidth={2.2} />
         </Link>
         <Avatar src={thread?.photo_url} size="md" />
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-[12px] font-bold text-ink">
+          <b className="block truncate font-display text-[18px] font-semibold leading-tight text-ink">
             {teacherName || thread?.group_name || "Ustoz"}
           </b>
           {teacherName && thread?.group_name && (
-            <span className="mt-px block truncate text-[8.5px] font-semibold text-carrot-bright">
-              {thread.group_name}
-            </span>
+            <span className="block truncate text-[13px] text-ink-faint">{thread.group_name}</span>
           )}
         </span>
       </div>
 
-      <div className="flex flex-col gap-[9px] px-3.5 pb-[132px] pt-3.5">
+      <div className="flex flex-col gap-2.5 px-4 pb-[148px] pt-2">
         {messages.loading ? (
           <>
-            <Skeleton className="h-12 w-3/4 self-start rounded-[15px]" />
-            <Skeleton className="h-10 w-2/3 self-end rounded-[15px]" />
-            <Skeleton className="h-14 w-4/5 self-start rounded-[15px]" />
+            <Skeleton className="h-14 w-3/4 self-start rounded-[20px]" />
+            <Skeleton className="h-12 w-2/3 self-end rounded-[20px]" />
+            <Skeleton className="h-16 w-4/5 self-start rounded-[20px]" />
           </>
         ) : messages.error ? (
-          <PortalErrorState size="md" title="Xabarlarni yuklab bo'lmadi" onRetry={messages.reload} />
+          <PortalErrorState title="Xabarlarni yuklab bo'lmadi" onRetry={messages.reload} />
         ) : rows.length === 0 ? (
-          <EmptyState icon={MessageCircle} text="Hali xabar yo'q — birinchi bo'lib yozing" />
+          <EmptyState icon={MessageCircle} text="Hali xabar yo'q" />
         ) : (
           rows.map((message, index) => {
             const mine = message.sender_type === "parent";
             const previous = rows[index - 1];
-            const dateKey = String(message.created_at).slice(0, 10);
-            const newDay = !previous || String(previous.created_at).slice(0, 10) !== dateKey;
+            const dateKey = isoDayOf(message.created_at);
+            const newDay = !previous || isoDayOf(previous.created_at) !== dateKey;
             const dayGrade = newDay ? gradeByDate[dateKey] : null;
 
             return (
               <div key={message.id} className="contents">
                 {newDay && (
-                  <span className="self-center rounded-full border border-line bg-black/[.28] px-2.5 py-[3px] text-[8.5px] font-bold text-ink-faint">
-                    {dayLabel(message.created_at)}
+                  <span className="my-1 self-center text-[13px] font-medium text-ink-faint">
+                    {formatDay(message.created_at)}
                   </span>
                 )}
                 {dayGrade && (
                   <Link
                     to="/grades"
-                    className="flex items-center gap-2.5 self-start rounded-[15px] border border-carrot/[.28] bg-[linear-gradient(140deg,rgba(210,113,47,.18),rgba(210,113,47,.05))] px-[11px] py-2.5"
+                    className="flex max-w-[85%] items-center gap-3 self-start rounded-[20px] bg-tint-lilac p-3"
                   >
-                    <span className="grid h-[30px] w-[30px] flex-none place-items-center rounded-[10px] bg-carrot/[.2] font-display text-[12px] font-bold tracking-tight text-carrot-bright tnum">
+                    <span className="grid h-11 min-w-11 flex-none place-items-center rounded-xl bg-surface px-2 font-display text-[17px] font-semibold text-ink">
                       {dayGrade.score}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate text-[10px] font-bold text-ink">
-                        {dayGrade.exam_name}
-                      </b>
-                      <span className="mt-px block truncate text-[8.5px] font-semibold text-ink-faint">
-                        {dayGrade.group_name} · {dayGrade.score}/{dayGrade.max_score}
-                      </span>
-                    </span>
-                    <ChevronRight size={12} strokeWidth={2.4} className="flex-none text-ink-faint" />
+                    <b className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
+                      {dayGrade.exam_name}
+                    </b>
+                    <ChevronRight size={18} strokeWidth={2.2} className="flex-none text-ink-faint" />
                   </Link>
                 )}
                 <div
                   className={cn(
-                    "max-w-[78%] rounded-[15px] px-[11px] py-[9px] text-[10.5px] font-medium leading-relaxed",
+                    "max-w-[82%] whitespace-pre-line break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-snug",
                     mine
-                      ? "self-end rounded-br-[5px] bg-carrot-grad font-semibold text-[#2A1206] shadow-glow"
-                      : "self-start rounded-bl-[5px] border border-line bg-surface text-ink",
+                      ? "self-end rounded-br-md bg-brand text-white"
+                      : "self-start rounded-bl-md bg-surface text-ink shadow-card",
                   )}
                 >
                   {message.body}
-                  <span className={cn("mt-1 block text-[8px] font-bold", mine ? "opacity-55" : "opacity-60")}>
+                  <span
+                    className={cn(
+                      "mt-1 block text-right text-[11px] tnum",
+                      mine ? "text-white/80" : "text-ink-faint",
+                    )}
+                  >
                     {formatClock(message.created_at)}
                   </span>
                 </div>
@@ -195,15 +184,15 @@ export default function PortalChatThread() {
         <span ref={endRef} />
       </div>
 
-      <div className="fixed inset-x-3 bottom-3 z-30 mx-auto max-w-lg">
-        <div className="mb-1.5 flex gap-1.5">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg bg-bg/90 px-3 pb-3 pt-2 backdrop-blur-md">
+        <div className="mb-2 flex gap-2 overflow-x-auto">
           {QUICK.map((text) => (
             <button
               key={text}
               type="button"
               onClick={() => sendQuick(text)}
               disabled={sending}
-              className="rounded-full border border-carrot/[.28] bg-carrot/[.13] px-2.5 py-[5px] text-[9px] font-bold text-carrot-bright disabled:opacity-50"
+              className="h-9 flex-none rounded-xl bg-brand-soft px-3.5 text-[14px] font-semibold text-brand disabled:opacity-50"
             >
               {text}
             </button>
@@ -215,21 +204,22 @@ export default function PortalChatThread() {
             event.preventDefault();
             send(draft);
           }}
-          className="flex items-center gap-2 rounded-[20px] border border-white/[.09] bg-surface/[.94] py-[7px] pl-3 pr-2 shadow-tabbar backdrop-blur-xl"
+          className="flex items-center gap-2 rounded-[20px] bg-surface p-1.5 pl-4 shadow-tabbar"
         >
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Xabar yozing…"
-            className="min-w-0 flex-1 bg-transparent text-[10.5px] font-medium text-ink outline-none placeholder:text-ink-faint"
+            placeholder="Xabar"
+            aria-label="Xabar yozing"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-faint"
           />
           <button
             type="submit"
             disabled={!draft.trim() || sending}
             aria-label="Yuborish"
-            className="grid h-[30px] w-[30px] flex-none place-items-center rounded-btn bg-carrot-grad text-[#2A1206] shadow-glow disabled:opacity-40"
+            className="grid h-11 w-11 flex-none place-items-center rounded-btn bg-brand text-white transition-opacity disabled:opacity-40"
           >
-            <Send size={14} strokeWidth={2.4} />
+            <Send size={19} strokeWidth={2.1} />
           </button>
         </form>
       </div>

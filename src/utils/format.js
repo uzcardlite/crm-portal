@@ -1,3 +1,5 @@
+import { isoDayOf, toIsoDate } from "./portalSchedule";
+
 // Canonical display formatters for the whole app. Moved verbatim from
 // crm-frontend's utils/format.js — add a new formatter HERE, never a second
 // copy in a page.
@@ -68,6 +70,23 @@ export function formatDayMonth(value) {
   if (Number.isNaN(date.getTime())) return EMPTY_VALUE;
   const year = date.getFullYear() === new Date().getFullYear() ? "" : ` ${date.getFullYear()}`;
   return `${date.getDate()}-${MONTH_NAMES[date.getMonth()].toLowerCase()}${year}`;
+}
+
+// The day something happened, as a heading: "Bugun", "Kecha", "15-dekabr".
+export function formatDay(value) {
+  if (!value) return EMPTY_VALUE;
+  const day = isoDayOf(value);
+  const now = new Date();
+  if (day === toIsoDate(now)) return "Bugun";
+  now.setDate(now.getDate() - 1);
+  if (day === toIsoDate(now)) return "Kecha";
+  return formatDayMonth(value);
+}
+
+// When it happened, for the corner of a row: today's clock time, then the day.
+export function formatWhen(value) {
+  const day = formatDay(value);
+  return day === "Bugun" && String(value).includes("T") ? formatClock(value) : day;
 }
 
 // "2026-07" or "2026-07-01" -> "Iyul 2026"

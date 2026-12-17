@@ -3,7 +3,7 @@ import Card from "../ui/Card";
 import EmptyState from "../ui/EmptyState";
 import SectionHeader from "../ui/SectionHeader";
 import { cn } from "../../utils/cn";
-import { formatDayMonth } from "../../utils/format";
+import { formatDay } from "../../utils/format";
 
 function badgeTone(percent) {
   if (percent === null) return "bg-surface-sunken text-ink-soft";
@@ -13,17 +13,9 @@ function badgeTone(percent) {
   return "bg-tint-rose text-rose";
 }
 
-function when(date, todayIso) {
-  if (date === todayIso) return "Bugun";
-  const days = Math.round((new Date(todayIso) - new Date(date)) / 86400000);
-  return days === 1 ? "Kecha" : formatDayMonth(date);
-}
-
 // A mark on its own says nothing a parent can act on: each row carries the
 // subject and what the mark was for.
 export default function RecentGrades({ grades = [] }) {
-  const todayIso = new Date().toISOString().slice(0, 10);
-
   return (
     <Card>
       <SectionHeader title="So'nggi baholar" />
@@ -49,7 +41,7 @@ export default function RecentGrades({ grades = [] }) {
                 <b className="block truncate text-[15px] font-medium text-ink">{grade.subject}</b>
                 <span className="block truncate text-[13px] text-ink-faint">{grade.title}</span>
               </span>
-              <span className="flex-none text-[13px] text-ink-faint">{when(grade.date, todayIso)}</span>
+              <span className="flex-none text-[13px] text-ink-faint">{formatDay(grade.date)}</span>
             </div>
           ))}
         </div>

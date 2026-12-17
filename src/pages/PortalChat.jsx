@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { MessageCircle, Megaphone, Plus, Search, X } from "lucide-react";
 import PageShell from "../components/layout/PageShell";
 import PageTitle from "../components/ui/PageTitle";
+import Avatar from "../components/ui/Avatar";
 import Card from "../components/ui/Card";
 import EmptyState from "../components/ui/EmptyState";
+import PeriodSegment from "../components/ui/PeriodSegment";
 import Skeleton from "../components/ui/Skeleton";
 import SectionHeader from "../components/ui/SectionHeader";
 import Sheet from "../components/ui/Sheet";
@@ -20,8 +22,8 @@ import {
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
 import { getErrorMessage } from "../utils/apiError";
-import { cn } from "../utils/cn";
-import { formatDate } from "../utils/format";
+import bellImage from "../assets/3d/eslatma.webp";
+import { formatDay } from "../utils/format";
 
 const FILTERS = [
   { key: "all", label: "Barchasi" },
@@ -86,103 +88,78 @@ export default function PortalChat() {
 
   return (
     <PageShell>
-      <PageTitle
-        title="Chatlar"
-        subtitle={
-          (threads.data ?? []).length > 0
-            ? `${(threads.data ?? []).length} ta suhbat`
-            : null
-        }
-      />
+      <PageTitle title="Chatlar" />
 
-      <div className="flex flex-col gap-[11px] px-4 pb-[108px] pt-3.5">
-        <label className="flex items-center gap-2 rounded-[13px] border border-line bg-surface px-[11px] py-[9px] text-ink-faint">
-          <Search size={12} strokeWidth={2.3} />
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
+        <label className="flex h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 text-ink-faint shadow-card">
+          <Search size={18} strokeWidth={2.2} />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ustoz yoki xabar qidirish"
-            className="w-full bg-transparent text-[11px] font-semibold text-ink outline-none placeholder:text-ink-faint"
+            placeholder="Qidirish"
+            aria-label="Ustoz yoki xabar qidirish"
+            className="w-full bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-faint"
           />
           {query && (
             <button type="button" onClick={() => setQuery("")} aria-label="Tozalash">
-              <X size={12} strokeWidth={2.4} />
+              <X size={18} strokeWidth={2.2} />
             </button>
           )}
         </label>
 
-        <div className="flex gap-1.5">
-          {FILTERS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setFilter(item.key)}
-              className={cn(
-                "flex-1 rounded-[9px] border px-1 py-1.5 text-[9.5px] font-bold transition-colors",
-                filter === item.key
-                  ? "border-carrot/30 bg-carrot/[.14] text-carrot-bright"
-                  : "border-line bg-surface text-ink-faint",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <PeriodSegment periods={FILTERS} value={filter} onChange={setFilter} />
 
         {filter !== "teachers" && latestAnnouncement && (
           <Link
             to="/notifications"
-            className="relative flex items-center gap-2.5 overflow-hidden rounded-[15px] border border-carrot/[.28] bg-[linear-gradient(140deg,rgba(210,113,47,.22),rgba(210,113,47,.06))] px-3 py-[11px]"
+            className="relative flex min-h-[92px] items-center overflow-hidden rounded-card bg-tint-butter p-4"
           >
-            <span
-              aria-hidden="true"
-              className="absolute -right-10 -top-11 h-[110px] w-[110px] rounded-full bg-[radial-gradient(circle,rgba(236,138,69,.38),transparent_70%)]"
-            />
-            <span className="relative grid h-[34px] w-[34px] flex-none place-items-center rounded-[12px] bg-carrot/[.22] text-carrot-bright">
-              <Megaphone size={15} strokeWidth={2.2} />
-            </span>
-            <span className="relative min-w-0 flex-1">
-              <b className="block text-[11px] font-extrabold text-ink">Markaz e'lonlari</b>
-              <span className="mt-0.5 block truncate text-[9.5px] font-semibold text-ink-soft">
-                {latestAnnouncement.title}
+            <span className="min-w-0 flex-1 pr-20">
+              <span className="block text-[13px] font-medium text-ink-soft">
+                E'lon · {formatDay(latestAnnouncement.created_at)}
               </span>
+              <b className="mt-1 line-clamp-2 font-display text-[17px] font-semibold leading-snug text-ink">
+                {latestAnnouncement.title}
+              </b>
             </span>
-            <span className="relative flex-none text-[8.5px] font-bold text-ink-faint">
-              {formatDate(latestAnnouncement.created_at)}
-            </span>
+            <img src={bellImage} alt="" className="absolute right-3 top-1/2 h-[68px] w-[68px] -translate-y-1/2 object-contain" />
           </Link>
+        )}
+        {filter === "centre" && !latestAnnouncement && !announcements.loading && (
+          <Card>
+            <EmptyState icon={Megaphone} text="Hali e'lon yo'q" />
+          </Card>
         )}
 
         {filter !== "centre" && (
-          <>
+          <Card>
             <SectionHeader
               title="Ustozlar"
               aside={
                 canStart.length > 0 ? (
-                  <button type="button" onClick={() => setPicker(true)} className="flex items-center gap-1">
-                    <Plus size={11} strokeWidth={2.6} /> Yangi
+                  <button
+                    type="button"
+                    onClick={() => setPicker(true)}
+                    className="flex h-9 items-center gap-1 rounded-xl bg-brand-soft px-3 text-[14px] font-semibold text-brand"
+                  >
+                    <Plus size={16} strokeWidth={2.4} /> Yangi
                   </button>
                 ) : null
               }
             />
 
             {threads.loading ? (
-              <div className="flex flex-col gap-[9px]">
+              <div className="mt-3 flex flex-col gap-3">
                 {[0, 1, 2].map((index) => (
-                  <Skeleton key={index} className="h-[62px] rounded-[15px]" />
+                  <Skeleton key={index} className="h-[62px]" />
                 ))}
               </div>
             ) : threads.error ? (
-              <PortalErrorState size="md" title="Suhbatlarni yuklab bo'lmadi" onRetry={threads.reload} />
+              <PortalErrorState title="Suhbatlarni yuklab bo'lmadi" onRetry={threads.reload} />
             ) : rows.length === 0 ? (
-              <Card>
-                <EmptyState
-                  icon={MessageCircle}
-                  text={query ? "Hech narsa topilmadi" : "Ustoz bilan yozishmani boshlang"}
-                />
-              </Card>
+              <EmptyState icon={MessageCircle} text={query ? "Hech narsa topilmadi" : "Hali suhbat yo'q"} />
             ) : (
-              <div className="flex flex-col gap-[9px]">
+              <div className="-mb-2 mt-1">
                 {rows.map((thread) => (
                   <ThreadRow
                     key={thread.id}
@@ -192,26 +169,27 @@ export default function PortalChat() {
                 ))}
               </div>
             )}
-          </>
+          </Card>
         )}
       </div>
 
       <Sheet open={picker} onClose={() => setPicker(false)}>
-        <SectionHeader title="Kimga yozmoqchisiz" />
-        <div className="mt-2.5 flex flex-col gap-[7px]">
+        <SectionHeader title="Kimga?" />
+        <div className="mt-3 flex flex-col gap-2">
           {canStart.map((teacher) => (
             <button
               key={teacher.teacher_id}
               type="button"
               disabled={openingId === teacher.teacher_id}
               onClick={() => openWith(teacher)}
-              className="flex items-center gap-2.5 rounded-[13px] border border-line bg-black/[.24] px-[11px] py-2.5 text-left disabled:opacity-50"
+              className="flex items-center gap-3 rounded-2xl bg-surface-sunken p-3 text-left disabled:opacity-50"
             >
+              <Avatar size="md" />
               <span className="min-w-0 flex-1">
-                <b className="block truncate text-[11px] font-bold text-ink">{teacher.teacher_name}</b>
-                <span className="mt-px block truncate text-[8.5px] font-semibold text-ink-faint">
-                  {teacher.group_name}
-                </span>
+                <b className="block truncate font-display text-[16px] font-semibold text-ink">
+                  {teacher.teacher_name}
+                </b>
+                <span className="block truncate text-[13px] text-ink-faint">{teacher.group_name}</span>
               </span>
             </button>
           ))}

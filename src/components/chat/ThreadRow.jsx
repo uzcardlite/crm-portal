@@ -1,59 +1,47 @@
 import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
 import { cn } from "../../utils/cn";
-import { formatClock, formatDate } from "../../utils/format";
+import { formatWhen } from "../../utils/format";
 
-// A row names the teacher and, under them, the subject — a parent should never
-// have to work out who "Aziz aka" is. Until the API carries the name, the
-// group stands in for it.
-function when(value) {
-  if (!value) return "";
-  const date = String(value).slice(0, 10);
-  const todayIso = new Date().toISOString().slice(0, 10);
-  if (date === todayIso) return formatClock(value);
-  const days = Math.round((new Date(todayIso) - new Date(date)) / 86400000);
-  if (days === 1) return "Kecha";
-  if (days < 7) return `${days} kun`;
-  return formatDate(value);
-}
-
+// A row names the teacher, the subject, and the last thing said. Until the API
+// carries the name, the group stands in for it.
 export default function ThreadRow({ thread, teacherName }) {
   const title = teacherName || thread.group_name || "Ustoz";
-  const subtitle = teacherName ? thread.group_name : null;
   const unread = thread.unread_count > 0;
 
   return (
     <Link
       to={`/chat/${thread.id}`}
-      className={cn(
-        "flex items-center gap-2.5 rounded-[15px] border px-[11px] py-2.5 transition-colors",
-        unread ? "border-carrot/30 bg-surface-2" : "border-line bg-surface",
-      )}
+      className="flex items-center gap-3 border-t border-line py-3 first:border-t-0"
     >
-      <Avatar src={thread.photo_url} alt={title} size="md" />
+      <Avatar src={thread.photo_url} alt={title} size="lg" />
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-1.5">
-          <b className="truncate text-[11.5px] font-bold text-ink">{title}</b>
-          <span className="flex-none text-[8.5px] font-bold text-ink-faint">
-            {when(thread.last_message_at)}
+        <span className="flex items-baseline justify-between gap-2">
+          <b className="truncate font-display text-[16px] font-semibold text-ink">{title}</b>
+          <span className="flex-none text-[12px] text-ink-faint tnum">
+            {thread.last_message_at ? formatWhen(thread.last_message_at) : ""}
           </span>
         </span>
-        {subtitle && (
-          <span className="mt-0.5 block truncate text-[8.5px] font-bold text-carrot-bright">
-            {subtitle}
-          </span>
+        {teacherName && thread.group_name && (
+          <span className="block truncate text-[13px] font-medium text-brand">{thread.group_name}</span>
         )}
-        <span className="mt-[3px] block truncate text-[10px] font-medium text-ink-soft">
-          {thread.last_message_body || "Yozishmani boshlang"}
+        <span className="mt-0.5 flex items-center gap-2">
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate text-[14px]",
+              unread ? "font-semibold text-ink" : "text-ink-faint",
+            )}
+          >
+            {thread.last_message_body || "Yozishni boshlang"}
+          </span>
+          {unread && (
+            <span className="grid h-[22px] min-w-[22px] flex-none place-items-center rounded-full bg-brand px-1.5 text-[12px] font-semibold text-white">
+              {thread.unread_count > 9 ? "9+" : thread.unread_count}
+            </span>
+          )}
         </span>
       </span>
-
-      {unread && (
-        <span className="grid h-[18px] min-w-[18px] flex-none place-items-center rounded-full bg-carrot-grad px-[5px] text-[9.5px] font-extrabold text-[#2A1206] shadow-glow">
-          {thread.unread_count > 9 ? "9+" : thread.unread_count}
-        </span>
-      )}
     </Link>
   );
 }
