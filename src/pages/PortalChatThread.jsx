@@ -181,7 +181,8 @@ export default function PortalChatThread() {
             );
           })
         )}
-        <span ref={endRef} />
+        {/* The margin stops it above the compose bar, not underneath. */}
+        <span ref={endRef} className="scroll-mb-[148px]" />
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg bg-bg/90 px-3 pb-3 pt-2 backdrop-blur-md">
