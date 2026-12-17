@@ -21,9 +21,6 @@ const FIELD_CLASS =
   "h-[60px] w-full rounded-2xl bg-surface px-5 font-medium text-ink shadow-card outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-brand tnum";
 const SUBMIT_CLASS = "!h-[56px] w-full !rounded-2xl !text-[17px] shadow-brand";
 
-const NOT_REGISTERED_MESSAGE =
-  "Siz hali ro'yxatdan o'tmagansiz — Telegram bot orqali ro'yxatdan o'ting";
-
 function formatCountdown(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -76,20 +73,17 @@ export default function PortalLogin() {
       if (submitting) return false;
       setSubmitting(true);
       try {
-        await requestPortalCode(targetPhone);
+        const { channel } = await requestPortalCode(targetPhone);
         setCooldown(RESEND_SECONDS);
-        toast.success("Tasdiqlash kodi Telegram botingizga yuborildi");
+        // SMS when the server has it, otherwise the parent bot. An older server
+        // does not say, and it only ever used Telegram.
+        toast.success(channel === "sms" ? "SMS yuborildi" : "Kod Telegramga yuborildi");
         return true;
       } catch (error) {
-        const status = error?.response?.status;
-        if (status === 404) {
-          toast.error(NOT_REGISTERED_MESSAGE);
-        } else {
-          toast.error(getErrorMessage(error));
-        }
+        toast.error(getErrorMessage(error));
         // The server is already counting a cooldown — mirror it locally so the
         // resend link cannot be hammered.
-        if (status === 429) setCooldown(RESEND_SECONDS);
+        if (error?.response?.status === 429) setCooldown(RESEND_SECONDS);
         return false;
       } finally {
         setSubmitting(false);
@@ -207,8 +201,6 @@ export default function PortalLogin() {
               {submitting && <ButtonSpinner />}
               {countingDown && !submitting ? `Kod olish ${formatCountdown(cooldown)}` : "Kod olish"}
             </Button>
-
-            <p className="text-center text-[14px] text-ink-faint">Kod Telegramga keladi</p>
           </form>
         ) : (
           <form
@@ -246,7 +238,7 @@ export default function PortalLogin() {
                 autoComplete="one-time-code"
                 autoFocus
                 placeholder="••••••"
-                aria-label="Telegramga yuborilgan 6 xonali kod"
+                aria-label="6 xonali kod"
                 aria-invalid={errors.code ? true : undefined}
                 className={cn(
                   FIELD_CLASS,
