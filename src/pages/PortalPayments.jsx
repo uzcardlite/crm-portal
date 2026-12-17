@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { AlertTriangle, Check, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import PageShell from "../components/layout/PageShell";
 import PageTitle from "../components/ui/PageTitle";
 import Card from "../components/ui/Card";
@@ -10,7 +10,12 @@ import PortalErrorState from "../components/portal/PortalErrorState";
 import { getPortalPayments } from "../api/portal";
 import { usePortalAuth } from "../context/PortalAuthContext";
 import { usePortalResource } from "../hooks/usePortalResource";
-import { formatDate, formatMoney, formatMonth } from "../utils/format";
+import cardImage from "../assets/3d/fin-karta.webp";
+import cashImage from "../assets/3d/fin-naqd.webp";
+import debtImage from "../assets/3d/qarz.webp";
+import walletImage from "../assets/3d/tushum.webp";
+import { cn } from "../utils/cn";
+import { formatDayMonth, formatMonth, groupThousands, MONTH_NAMES } from "../utils/format";
 
 const METHOD = {
   cash: "Naqd",
@@ -19,6 +24,38 @@ const METHOD = {
   click: "Click",
   payme: "Payme",
 };
+
+// "Dekabr"; the year only when it is not this one.
+function monthTitle(value) {
+  if (!value) return "To'lov";
+  const label = formatMonth(value);
+  return label.endsWith(` ${new Date().getFullYear()}`) ? label.slice(0, -5) : label;
+}
+
+function StatusCard({ debt }) {
+  const owed = Boolean(debt?.has_debt);
+  return (
+    <section
+      className={cn(
+        "relative flex min-h-[148px] flex-col overflow-hidden rounded-[26px] p-5",
+        owed ? "bg-tint-peach" : "bg-tint-mint",
+      )}
+    >
+      <span className="text-[15px] font-medium text-ink-soft">
+        {owed ? "Qarz" : MONTH_NAMES[new Date().getMonth()]}
+      </span>
+      <b className="mt-auto font-display text-[36px] font-semibold leading-none text-ink">
+        {owed ? groupThousands(debt.amount) : "To'langan"}
+        {owed && <small className="ml-1.5 text-[17px] font-medium text-ink-soft">so'm</small>}
+      </b>
+      <img
+        src={owed ? debtImage : walletImage}
+        alt=""
+        className="absolute right-4 top-4 h-[84px] w-[84px] object-contain"
+      />
+    </section>
+  );
+}
 
 // Whether anything is owed, then what has been paid. The status is answered
 // before the history, because that is the only question most parents open this
@@ -36,83 +73,52 @@ export default function PortalPayments() {
     [payments.data],
   );
 
-  const debt = payments.data?.debt;
-  const hasDebt = Boolean(debt?.has_debt);
-
   return (
     <PageShell>
-      <PageTitle title="To'lovlar" subtitle={history.length > 0 ? `${history.length} ta to'lov` : null} />
+      <PageTitle title="To'lovlar" />
 
-      <div className="flex flex-col gap-[13px] px-4 pb-[108px] pt-3.5">
+      <div className="flex flex-col gap-3 px-4 pb-[116px] pt-4">
         {payments.loading ? (
           <>
-            <Skeleton className="h-[92px] rounded-card" />
-            <Skeleton className="h-40 rounded-card" />
+            <Skeleton className="h-[148px] rounded-[26px]" />
+            <Skeleton className="h-56 rounded-card" />
           </>
         ) : payments.error ? (
           <PortalErrorState size="md" title="To'lovlarni yuklab bo'lmadi" onRetry={payments.reload} />
         ) : (
           <>
-            <div
-              className={`relative overflow-hidden rounded-card border p-[15px] ${
-                hasDebt
-                  ? "border-rose/[.3] bg-[linear-gradient(140deg,rgba(245,118,107,.18),rgba(245,118,107,.05))]"
-                  : "border-teal/[.28] bg-[linear-gradient(140deg,rgba(52,201,163,.18),rgba(52,201,163,.05))]"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute -right-10 -top-12 h-[130px] w-[130px] rounded-full ${
-                  hasDebt
-                    ? "bg-[radial-gradient(circle,rgba(245,118,107,.35),transparent_70%)]"
-                    : "bg-[radial-gradient(circle,rgba(52,201,163,.35),transparent_70%)]"
-                }`}
-              />
-              <div className="relative flex items-center gap-3">
-                <span
-                  className={`grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] ${
-                    hasDebt ? "bg-rose/20 text-rose" : "bg-teal/20 text-teal"
-                  }`}
-                >
-                  {hasDebt ? <AlertTriangle size={19} strokeWidth={2.2} /> : <Check size={19} strokeWidth={2.8} />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[9px] font-bold uppercase tracking-[.07em] text-ink-faint">
-                    {hasDebt ? "To'lanmagan summa" : "Holat"}
-                  </span>
-                  <b className="mt-0.5 block font-display text-[20px] font-bold leading-none tracking-tight text-ink tnum">
-                    {hasDebt ? formatMoney(debt.amount) : "Qarz yo'q"}
-                  </b>
-                </span>
-              </div>
-            </div>
+            <StatusCard debt={payments.data?.debt} />
 
             <Card>
-              <SectionHeader title="To'lovlar tarixi" aside={history.length > 0 ? `${history.length} ta` : null} />
+              <SectionHeader title="Tarix" aside={history.length > 0 ? history.length : null} />
 
               {history.length === 0 ? (
-                <EmptyState icon={Wallet} text="Hali to'lov qayd etilmagan" />
+                <EmptyState icon={Wallet} text="Hali to'lov yo'q" />
               ) : (
-                <div className="mt-1">
+                <div className="mt-1.5">
                   {history.map((payment) => (
                     <div
                       key={payment.id}
-                      className="flex items-center gap-2.5 border-b border-line py-[9px] last:border-b-0"
+                      className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0"
                     >
-                      <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[12px] bg-teal/15 text-teal">
-                        <Check size={15} strokeWidth={2.6} />
+                      <span className="grid h-12 w-12 flex-none place-items-center rounded-btn bg-surface-sunken">
+                        <img
+                          src={payment.method === "cash" ? cashImage : cardImage}
+                          alt=""
+                          className="h-9 w-9 object-contain"
+                        />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[10.5px] font-bold text-ink">
-                          {payment.month_for ? `${formatMonth(payment.month_for)} uchun` : "To'lov"}
+                        <b className="block truncate text-[15px] font-medium text-ink">
+                          {monthTitle(payment.month_for)}
                         </b>
-                        <span className="mt-px block truncate text-[8.5px] font-semibold text-ink-faint">
-                          {formatDate(payment.payment_date)}
+                        <span className="block truncate text-[13px] text-ink-faint">
+                          {formatDayMonth(payment.payment_date)}
                           {payment.method ? ` · ${METHOD[payment.method] || payment.method}` : ""}
                         </span>
                       </span>
-                      <span className="flex-none font-display text-[13px] font-bold tracking-tight text-ink tnum">
-                        {formatMoney(payment.amount)}
+                      <span className="flex-none font-display text-[17px] font-semibold text-ink">
+                        {groupThousands(payment.amount)}
                       </span>
                     </div>
                   ))}
