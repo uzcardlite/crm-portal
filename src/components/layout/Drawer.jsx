@@ -21,7 +21,7 @@ import { SUPPORT_URL, openSupport } from "../../utils/support";
 
 // Everything the four tabs could not hold — and nothing more. Each entry is
 // something a parent actually goes looking for; the rest was folded into the
-// screens it belongs to (see DIZAYN.md §7).
+// screens it belongs to (see DIZAYN.md).
 const GROUPS = [
   {
     label: "Farzandim haqida",
