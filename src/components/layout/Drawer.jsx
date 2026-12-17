@@ -2,13 +2,17 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Bell,
+  BookOpen,
   Building2,
   CalendarDays,
   ChevronRight,
   CreditCard,
+  DoorOpen,
   Headset,
   LogOut,
+  Megaphone,
   Pencil,
+  Smile,
   Star,
 } from "lucide-react";
 import Avatar from "../ui/Avatar";
@@ -27,13 +31,17 @@ const GROUPS = [
     label: "Farzandim haqida",
     items: [
       { to: "/schedule", icon: CalendarDays, title: "Dars jadvali" },
+      { to: "/homework", icon: BookOpen, title: "Uy vazifasi" },
       { to: "/payments", icon: CreditCard, title: "To'lovlar" },
       { to: "/stars", icon: Star, title: "Yulduzchalar" },
+      { to: "/behaviour", icon: Smile, title: "Axloq" },
+      { to: "/turnstile", icon: DoorOpen, title: "Kirdi-chiqdi" },
     ],
   },
   {
     label: "Ilova",
     items: [
+      { to: "/news", icon: Megaphone, title: "Yangiliklar" },
       { to: "/notifications", icon: Bell, title: "Bildirishnomalar" },
       { to: "/about", icon: Building2, title: "Markaz haqida" },
       { href: SUPPORT_URL, external: true, icon: Headset, title: "Texnik yordam" },

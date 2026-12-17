@@ -85,6 +85,7 @@ export default function StatCards({ attendance, mastery, behaviour, payment, loa
         image={schoolImage}
       />
       <StatCard
+        to="/behaviour"
         tint="bg-tint-sky"
         label="Axloq"
         value={(behaviour?.score ?? 0).toFixed(1)}
