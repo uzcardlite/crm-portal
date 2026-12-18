@@ -39,14 +39,6 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Build web assets
-        run: npm run build
-        env:
-          VITE_API_URL: https://api.ncrm.uz
-
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
-
       - name: Decode upload keystore
         run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
         env:
@@ -55,9 +47,33 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Build signed release APK + AAB
+      # public/ also holds the website's direct-download APK; left in dist it
+      # would be packed inside the app itself.
+      - name: Build web assets (Google Play AAB)
+        run: npm run build && rm -f dist/farzandim.apk dist/app-version.json && npx cap sync android
+        env:
+          VITE_API_URL: https://api.ncrm.uz
+          VITE_DISTRIBUTION: play
+
+      - name: Build signed release (Google Play AAB)
         working-directory: android
-        run: ./gradlew assembleRelease bundleRelease
+        run: ./gradlew bundleRelease
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      # public/ also holds the website's direct-download APK; left in dist it
+      # would be packed inside the app itself.
+      - name: Build web assets (direct / Telegram APK)
+        run: npm run build && rm -f dist/farzandim.apk dist/app-version.json && npx cap sync android
+        env:
+          VITE_API_URL: https://api.ncrm.uz
+
+      - name: Build signed release (direct / Telegram APK)
+        working-directory: android
+        run: ./gradlew assembleRelease
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/upload.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
