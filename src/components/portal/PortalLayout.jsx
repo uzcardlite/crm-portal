@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { UserX } from "lucide-react";
 import Button from "../ui/Button";
 import EmptyState from "../ui/EmptyState";
@@ -9,6 +9,7 @@ import TabBar from "../layout/TabBar";
 import TopBar from "../layout/TopBar";
 import { getPortalChatThreads } from "../../api/portal";
 import { usePortalAuth } from "../../context/PortalAuthContext";
+import { useHiddenSections } from "../../hooks/useHiddenSections";
 
 // The frame every screen sits in: the top bar (menu · child · bell), the page
 // itself, and the floating tab bar. Nothing else is global — a screen that
@@ -18,6 +19,7 @@ export default function PortalLayout() {
   const location = useLocation();
   const [unreadChats, setUnreadChats] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isHidden } = useHiddenSections();
 
   // One open conversation needs the whole bottom edge for its own compose
   // bar — the tab bar used to float in the exact same spot and hide it.
@@ -58,6 +60,8 @@ export default function PortalLayout() {
   // With no children the tabs would all lead to the same dead end, so one
   // explicit screen replaces the page content.
   let content = <Outlet />;
+  // A screen the centre switched off (old link, notification) goes home.
+  if (isHidden(location.pathname)) content = <Navigate to="/" replace />;
   if (!loading && error) {
     content = (
       <div className="px-4 pt-6">

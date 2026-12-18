@@ -11,6 +11,7 @@ import GroupRanking from "../components/home/GroupRanking";
 import NextLesson from "../components/home/NextLesson";
 import FriendSheet from "../components/home/FriendSheet";
 import { useHomeData } from "../hooks/useHomeData";
+import { useHiddenSections } from "../hooks/useHiddenSections";
 
 // The order here is the order a parent asks their questions in: who is this,
 // how are they doing, are they there today, what did the teacher say, who are
@@ -18,6 +19,7 @@ import { useHomeData } from "../hooks/useHomeData";
 export default function PortalHome() {
   const home = useHomeData();
   const [openFriend, setOpenFriend] = useState(null);
+  const { hidden } = useHiddenSections();
 
   return (
     <PageShell>
@@ -39,9 +41,10 @@ export default function PortalHome() {
           behaviour={home.behaviour}
           payment={home.payment}
           loading={home.loading}
+          hidden={hidden}
         />
 
-        <WeekStrip days={home.attendance.days} />
+        {!hidden.has("attendance") && <WeekStrip days={home.attendance.days} />}
 
         <TodayTimeline events={home.timeline} />
 
@@ -51,7 +54,7 @@ export default function PortalHome() {
 
         <GroupRanking groups={home.ranking} />
 
-        <NextLesson lesson={home.nextLesson} />
+        {!hidden.has("schedule") && <NextLesson lesson={home.nextLesson} />}
       </div>
 
       <FriendSheet friend={openFriend} onClose={() => setOpenFriend(null)} />

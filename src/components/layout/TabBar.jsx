@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { CalendarCheck, GraduationCap, Home, MessageCircle } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { useHiddenSections } from "../../hooks/useHiddenSections";
 
 // Four destinations, floating clear of the content. Everything else lives in
 // the drawer — a fifth tab would make none of them findable.
@@ -12,9 +13,10 @@ const TABS = [
 ];
 
 export default function TabBar({ unreadChats = 0 }) {
+  const { isHidden } = useHiddenSections();
   return (
     <nav className="fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center justify-around rounded-[26px] bg-surface px-2 py-2 shadow-tabbar">
-      {TABS.map(({ to, label, icon: Icon, end, badge }) => (
+      {TABS.filter((tab) => !isHidden(tab.to)).map(({ to, label, icon: Icon, end, badge }) => (
         <NavLink
           key={to}
           to={to}

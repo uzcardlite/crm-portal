@@ -37,7 +37,7 @@ function StatCard({ to, tint, label, value, unit, pill, image }) {
   );
 }
 
-export default function StatCards({ attendance, mastery, behaviour, payment, loading }) {
+export default function StatCards({ attendance, mastery, behaviour, payment, loading, hidden = new Set() }) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 gap-3">
@@ -50,15 +50,15 @@ export default function StatCards({ attendance, mastery, behaviour, payment, loa
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <StatCard
+      {!hidden.has("grades") && <StatCard
         to="/grades"
         tint="bg-tint-lilac"
         label="Baholar"
         value={mastery ? `${mastery.percent}%` : "—"}
         pill={mastery?.delta ? `${mastery.delta > 0 ? "↑" : "↓"} ${Math.abs(mastery.delta)}%` : null}
         image={booksImage}
-      />
-      {payment && (
+      />}
+      {payment && !hidden.has("payments") && (
         <StatCard
           to="/payments"
           tint={payment.paid ? "bg-tint-mint" : "bg-tint-peach"}
@@ -67,7 +67,7 @@ export default function StatCards({ attendance, mastery, behaviour, payment, loa
           image={payment.paid ? walletImage : debtImage}
         />
       )}
-      <StatCard
+      {!hidden.has("attendance") && <StatCard
         to="/attendance"
         tint={payment?.paid ? "bg-tint-butter" : "bg-tint-mint"}
         label="Davomat"
@@ -83,7 +83,7 @@ export default function StatCards({ attendance, mastery, behaviour, payment, loa
           ) : null
         }
         image={schoolImage}
-      />
+      />}
       <StatCard
         to="/behaviour"
         tint="bg-tint-sky"

@@ -21,6 +21,7 @@ import ThemeToggle from "../ui/ThemeToggle";
 import { APP_VERSION } from "../../constants/version";
 import { usePortalAuth } from "../../context/PortalAuthContext";
 import { cn } from "../../utils/cn";
+import { useHiddenSections } from "../../hooks/useHiddenSections";
 import { SUPPORT_URL, openSupport } from "../../utils/support";
 
 // Everything the four tabs could not hold — and nothing more. Each entry is
@@ -51,6 +52,7 @@ const GROUPS = [
 
 export default function Drawer({ open, onClose }) {
   const { students, activeStudentId, activeStudent, phone, selectStudent, logout } = usePortalAuth();
+  const { isHidden } = useHiddenSections();
   // Any child's record names the same parent this phone belongs to — the
   // first one with a name wins, so a name set on child #2 still shows even
   // if it's missing on child #1.
@@ -125,7 +127,7 @@ export default function Drawer({ open, onClose }) {
         <nav className="flex-1 overflow-y-auto px-3">
           {GROUPS.map((group) => (
             <div key={group.label} className="border-t border-line py-2">
-              {group.items.map(({ to, href, external, icon: Icon, title, soon }) => {
+              {group.items.filter((item) => !item.to || !isHidden(item.to)).map(({ to, href, external, icon: Icon, title, soon }) => {
                 const row = (
                   <>
                     <span className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-surface-sunken text-ink">
